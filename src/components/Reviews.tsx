@@ -7,7 +7,7 @@ export default function Reviews() {
   return (
     <section
       id="reviews"
-      className="section-padding"
+      className="section-padding overflow-x-hidden"
       style={{ background: "var(--section-alt-bg)" }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -25,7 +25,7 @@ export default function Reviews() {
         </AnimatedSection>
 
         {/* ELFSIGHT WIDGET CONTAINER */}
-        <div className="w-full flex justify-center">
+        <div className="w-full max-w-full overflow-hidden flex justify-center">
           <div className="elfsight-app-36275c55-72f3-453f-8c8e-1267aacbe1ea" data-elfsight-app-lazy></div>
         </div>
       </div>

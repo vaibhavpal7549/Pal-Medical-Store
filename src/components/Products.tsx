@@ -107,7 +107,7 @@ export default function Products() {
                       </p>
                     </div>
                   </div>
-                  <div className="mt-5 flex items-center justify-between pt-4 border-t" style={{ borderColor: "var(--card-border)" }}>
+                  <div className="mt-5 flex items-center justify-between gap-2 pt-4 border-t" style={{ borderColor: "var(--card-border)" }}>
                     <span className="text-xs font-semibold text-surface-600 dark:text-surface-400 uppercase tracking-wider">
                       Products Available
                     </span>

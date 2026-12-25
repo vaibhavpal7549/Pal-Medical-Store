@@ -24,7 +24,7 @@ export default function FloatingButtons() {
         id="floating-whatsapp"
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
-        className="fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-xl hover:shadow-2xl transition-shadow"
+        className="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-40 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-xl hover:shadow-2xl transition-shadow"
         style={{
           boxShadow: "0 4px 14px rgba(37, 211, 102, 0.4)",
         }}
@@ -41,7 +41,7 @@ export default function FloatingButtons() {
         id="floating-call"
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
-        className="fixed bottom-6 left-6 z-40 w-14 h-14 rounded-full gradient-bg text-white flex items-center justify-center shadow-xl sm:hidden"
+        className="fixed bottom-5 left-4 sm:bottom-6 sm:left-6 z-40 w-12 h-12 sm:w-14 sm:h-14 rounded-full gradient-bg text-white flex items-center justify-center shadow-xl sm:hidden"
         style={{
           boxShadow: "0 4px 14px rgba(22, 163, 74, 0.4)",
         }}
@@ -65,7 +65,7 @@ export default function FloatingButtons() {
             onClick={() =>
               window.scrollTo({ top: 0, behavior: "smooth" })
             }
-            className="fixed bottom-24 right-6 z-40 w-11 h-11 rounded-xl border shadow-lg flex items-center justify-center transition-colors hover:bg-brand-50 dark:hover:bg-brand-900/20"
+            className="fixed bottom-20 right-4 sm:bottom-24 sm:right-6 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-xl border shadow-lg flex items-center justify-center transition-colors hover:bg-brand-50 dark:hover:bg-brand-900/20"
             style={{
               background: "var(--card-bg)",
               borderColor: "var(--card-border)",

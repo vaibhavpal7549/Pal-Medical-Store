@@ -161,7 +161,7 @@ export default function Navbar() {
                 e.preventDefault();
                 handleNavClick("#home");
               }}
-              className="flex items-center gap-2.5 group"
+              className="flex items-center gap-2.5 group shrink-0"
             >
               <div className="w-9 h-9 rounded-xl bg-white flex items-center justify-center shadow-md group-hover:shadow-lg transition-all overflow-hidden p-0.5 border border-surface-200 dark:border-surface-700">
                 <Image
@@ -184,7 +184,7 @@ export default function Navbar() {
             </a>
 
             {/* Desktop Links */}
-            <div className="hidden lg:flex items-center gap-0.5 xl:gap-1">
+            <div className="hidden xl:flex items-center gap-0.5 xl:gap-1">
               {navLinks.map(({ label, href }) => (
                 <div key={href} className="contents">
                   <a
@@ -323,7 +323,7 @@ export default function Navbar() {
             </div>
 
             {/* Right Actions */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               {/* Search Toggle */}
               <button
                 id="search-toggle"
@@ -372,7 +372,7 @@ export default function Navbar() {
               <button
                 id="mobile-menu-toggle"
                 onClick={() => setMobileOpen(!mobileOpen)}
-                className="lg:hidden p-2 rounded-xl hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors"
+                className="xl:hidden p-2 rounded-xl hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors"
                 aria-label="Toggle mobile menu"
               >
                 {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -455,7 +455,7 @@ export default function Navbar() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/40 z-40 lg:hidden"
+              className="fixed inset-0 bg-black/40 z-40 xl:hidden"
               onClick={() => setMobileOpen(false)}
             />
             <motion.div
@@ -463,7 +463,7 @@ export default function Navbar() {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="fixed top-0 right-0 bottom-0 w-72 z-50 lg:hidden shadow-2xl"
+              className="fixed top-0 right-0 bottom-0 w-72 max-w-[85vw] z-50 xl:hidden shadow-2xl"
               style={{ background: "var(--card-bg)" }}
             >
               <div className="flex items-center justify-between p-4 border-b" style={{ borderColor: "var(--card-border)" }}>

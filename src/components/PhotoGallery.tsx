@@ -185,7 +185,7 @@ export default function PhotoGallery() {
           </AnimatedSection>
 
           {/* ─── Filter Buttons ─────────────────────────────── */}
-          <AnimatedSection className="flex flex-wrap justify-center gap-3 mb-12">
+          <AnimatedSection className="flex flex-wrap justify-center items-center gap-2 sm:gap-3 mb-10 sm:mb-12">
             <div className="inline-flex items-center gap-2 mr-2 text-sm text-surface-700 dark:text-surface-300 font-semibold">
               <SlidersHorizontal className="w-4 h-4" />
               <span className="hidden sm:inline">Filter:</span>

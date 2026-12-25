@@ -171,9 +171,9 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href="mailto:palmedicalstore98390gh@gmail.com" className="flex items-start gap-3 text-sm text-surface-300 hover:text-brand-400 transition-colors">
+                <a href="mailto:palmedicalstore98390gh@gmail.com" className="flex items-start gap-3 text-sm text-surface-300 hover:text-brand-400 transition-colors min-w-0">
                   <Mail className="w-4 h-4 mt-0.5 shrink-0 text-brand-500" />
-                  palmedicalstore98390gh@gmail.com
+                  <span className="break-all">palmedicalstore98390gh@gmail.com</span>
                 </a>
               </li>
               <li>

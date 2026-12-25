@@ -77,7 +77,7 @@ export default function Services() {
           {services.map(({ icon: Icon, title, desc, color, iconColor }, i) => (
             <AnimatedSection key={title} delay={i * 0.08}>
               <div
-                className="group relative p-7 rounded-2xl border card-hover h-full overflow-hidden transition-all shadow-xs hover:shadow-lg"
+                className="group relative p-5 sm:p-7 rounded-2xl border card-hover h-full overflow-hidden transition-all shadow-xs hover:shadow-lg"
                 style={{
                   background: "var(--card-bg)",
                   borderColor: "var(--card-border)",

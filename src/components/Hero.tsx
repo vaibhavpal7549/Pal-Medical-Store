@@ -58,7 +58,7 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="relative min-h-screen flex items-center overflow-hidden"
+      className="relative min-h-[calc(100svh-6rem)] lg:min-h-[calc(100svh-6.5rem)] flex items-center overflow-hidden"
     >
       {/* Background Image */}
       <div className="absolute inset-0 z-0">
@@ -82,45 +82,45 @@ export default function Hero() {
       </div>
 
       {/* Content */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 lg:py-40 w-full">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-20 sm:py-24 lg:py-32 w-full">
         <div className="max-w-5xl">
           {/* Trust Badges */}
-          <div className="flex flex-wrap gap-3 mb-8">
+          <div className="flex flex-wrap gap-2 sm:gap-3 mb-6 sm:mb-8">
             {badges.map(({ icon: Icon, label }) => (
               <div
                 key={label}
-                className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-white text-xs font-medium"
+                className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-white text-xs font-medium"
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-3.5 h-3.5 shrink-0" />
                 {label}
               </div>
             ))}
           </div>
 
           {/* Heading */}
-          <h1 className="max-w-3xl text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold text-white leading-[1.1] tracking-tight">
+          <h1 className="max-w-3xl text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold text-white leading-[1.12] tracking-tight">
             Your Trusted{" "}
             <span className="relative">
               <span className="relative z-10">Pharmacy</span>
-              <span className="absolute bottom-2 left-0 right-0 h-3 bg-white/20 rounded-sm -z-0" />
+              <span className="absolute bottom-1 sm:bottom-2 left-0 right-0 h-2.5 sm:h-3 bg-white/20 rounded-sm -z-0" />
             </span>{" "}
             Partner
           </h1>
 
           {/* Subheading */}
-          <p className="mt-6 text-lg sm:text-xl text-white/85 max-w-2xl leading-relaxed">
+          <p className="mt-4 sm:mt-6 text-base sm:text-xl text-white/85 max-w-2xl leading-relaxed">
             Providing Genuine Medicines &amp; Healthcare Products with Care and
             Trust. Your health is our priority at Pal Medical Store, Jaunpur.
           </p>
 
           {/* CTA Buttons */}
-          <div className="mt-10 flex flex-wrap gap-4">
+          <div className="mt-8 sm:mt-10 flex flex-wrap gap-3 sm:gap-4">
             <a
               href="tel:+917393970252"
               id="hero-call-btn"
-              className="inline-flex items-center gap-2.5 px-7 py-3.5 bg-white text-brand-700 font-bold rounded-2xl shadow-xl hover:shadow-2xl hover:scale-[1.02] transition-all duration-300 text-sm sm:text-base"
+              className="inline-flex items-center justify-center gap-2 sm:gap-2.5 px-5 sm:px-7 py-3 sm:py-3.5 bg-white text-brand-700 font-bold rounded-2xl shadow-xl hover:shadow-2xl hover:scale-[1.02] transition-all duration-300 text-sm sm:text-base whitespace-nowrap"
             >
-              <Phone className="w-5 h-5" />
+              <Phone className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
               Call Now
             </a>
             <a
@@ -128,9 +128,9 @@ export default function Hero() {
               target="_blank"
               rel="noopener noreferrer"
               id="hero-whatsapp-btn"
-              className="inline-flex items-center gap-2.5 px-7 py-3.5 bg-[#25D366] text-white font-bold rounded-2xl shadow-xl hover:shadow-2xl hover:bg-[#20ba59] hover:scale-[1.02] transition-all duration-300 text-sm sm:text-base border border-white/20"
+              className="inline-flex items-center justify-center gap-2 sm:gap-2.5 px-5 sm:px-7 py-3 sm:py-3.5 bg-[#25D366] text-white font-bold rounded-2xl shadow-xl hover:shadow-2xl hover:bg-[#20ba59] hover:scale-[1.02] transition-all duration-300 text-sm sm:text-base border border-white/20 whitespace-nowrap"
             >
-              <WhatsAppIcon className="w-5 h-5" />
+              <WhatsAppIcon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
               WhatsApp Us
             </a>
             {/* Review Us Dropdown */}
@@ -141,9 +141,9 @@ export default function Hero() {
                 aria-haspopup="menu"
                 aria-expanded={isReviewOpen}
                 onClick={() => setIsReviewOpen((prev) => !prev)}
-                className="inline-flex items-center gap-2.5 px-7 py-3.5 bg-white/15 text-white font-bold rounded-2xl backdrop-blur-md border border-amber-300/60 hover:bg-white/25 hover:border-amber-300 hover:scale-[1.02] transition-all duration-300 text-sm sm:text-base shadow-lg cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 sm:gap-2.5 px-5 sm:px-7 py-3 sm:py-3.5 bg-white/15 text-white font-bold rounded-2xl backdrop-blur-md border border-amber-300/60 hover:bg-white/25 hover:border-amber-300 hover:scale-[1.02] transition-all duration-300 text-sm sm:text-base shadow-lg cursor-pointer whitespace-nowrap"
               >
-                <Star className="w-5 h-5 text-amber-300 fill-amber-300" />
+                <Star className="w-4 h-4 sm:w-5 sm:h-5 text-amber-300 fill-amber-300 shrink-0" />
                 Review Us
                 <ChevronDown
                   className={`w-4 h-4 transition-transform duration-200 ${
@@ -161,7 +161,7 @@ export default function Hero() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 6, scale: 0.96 }}
                     transition={{ duration: 0.18, ease: "easeOut" }}
-                    className="absolute left-0 mt-2.5 w-56 rounded-2xl bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-700 shadow-2xl p-1.5 z-30"
+                    className="absolute left-0 mt-2.5 w-56 max-w-[calc(100vw-2rem)] rounded-2xl bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-700 shadow-2xl p-1.5 z-30"
                   >
                     <a
                       href={GOOGLE_REVIEW_URL}
@@ -229,9 +229,9 @@ export default function Hero() {
               target="_blank"
               rel="noopener noreferrer"
               id="hero-website-btn"
-              className="inline-flex items-center gap-2.5 px-7 py-3.5 bg-white/15 text-white font-bold rounded-2xl backdrop-blur-md border border-white/30 hover:bg-white/25 hover:scale-[1.02] transition-all duration-300 text-sm sm:text-base shadow-lg"
+              className="inline-flex items-center justify-center gap-2 sm:gap-2.5 px-5 sm:px-7 py-3 sm:py-3.5 bg-white/15 text-white font-bold rounded-2xl backdrop-blur-md border border-white/30 hover:bg-white/25 hover:scale-[1.02] transition-all duration-300 text-sm sm:text-base shadow-lg whitespace-nowrap"
             >
-              <Globe className="w-5 h-5" />
+              <Globe className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
               Website
             </a>
             <a
@@ -239,15 +239,15 @@ export default function Hero() {
               target="_blank"
               rel="noopener noreferrer"
               id="hero-directions-btn"
-              className="inline-flex items-center gap-2.5 px-7 py-3.5 bg-white/15 text-white font-bold rounded-2xl backdrop-blur-md border border-white/30 hover:bg-white/25 hover:scale-[1.02] transition-all duration-300 text-sm sm:text-base shadow-lg"
+              className="inline-flex items-center justify-center gap-2 sm:gap-2.5 px-5 sm:px-7 py-3 sm:py-3.5 bg-white/15 text-white font-bold rounded-2xl backdrop-blur-md border border-white/30 hover:bg-white/25 hover:scale-[1.02] transition-all duration-300 text-sm sm:text-base shadow-lg whitespace-nowrap"
             >
-              <MapPin className="w-5 h-5" />
+              <MapPin className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
               Get Directions
             </a>
           </div>
 
           {/* Stats */}
-          <div className="mt-14 grid grid-cols-3 gap-6 max-w-md">
+          <div className="mt-10 sm:mt-14 grid grid-cols-3 gap-3 sm:gap-6 max-w-md">
             {[
               { value: "15+", label: "Years Experience" },
               { value: "10K+", label: "Happy Customers" },
@@ -257,7 +257,7 @@ export default function Hero() {
                 <div className="text-2xl sm:text-3xl font-extrabold text-white">
                   {value}
                 </div>
-                <div className="text-xs sm:text-sm text-white/80 font-medium mt-1">{label}</div>
+                <div className="text-[11px] sm:text-sm text-white/80 font-medium mt-1 leading-tight">{label}</div>
               </div>
             ))}
           </div>
@@ -273,7 +273,7 @@ export default function Hero() {
       />
 
       {/* Scroll indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10">
+      <div className="hidden sm:block absolute bottom-6 lg:bottom-8 left-1/2 -translate-x-1/2 z-10">
         <motion.a
           href="#about"
           onClick={(e) => {

@@ -79,7 +79,7 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="section-padding bg-white dark:bg-surface-900 relative">
+    <section id="contact" className="section-padding bg-white dark:bg-surface-900 relative overflow-x-clip">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <AnimatedSection className="text-center max-w-3xl mx-auto mb-16">
           <span className="inline-block px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider text-brand-700 bg-brand-50 border border-brand-200/80 dark:bg-brand-900/30 dark:text-brand-400 dark:border-brand-800/40 mb-4 shadow-2xs">
@@ -114,11 +114,11 @@ export default function Contact() {
                       <div className={`shrink-0 w-11 h-11 rounded-xl ${bg} flex items-center justify-center group-hover:scale-110 transition-transform`}>
                         <Icon className={`w-5 h-5 ${color}`} />
                       </div>
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <div className="text-xs font-semibold text-surface-600 dark:text-surface-400 uppercase tracking-wider mb-0.5">
                           {label}
                         </div>
-                        <div className="text-sm font-semibold text-surface-900 dark:text-surface-100">{value}</div>
+                        <div className="text-sm font-semibold text-surface-900 dark:text-surface-100 break-words [overflow-wrap:anywhere]">{value}</div>
                       </div>
                     </a>
                   ) : (
@@ -132,11 +132,11 @@ export default function Contact() {
                       <div className={`shrink-0 w-11 h-11 rounded-xl ${bg} flex items-center justify-center`}>
                         <Icon className={`w-5 h-5 ${color}`} />
                       </div>
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <div className="text-xs font-semibold text-surface-600 dark:text-surface-400 uppercase tracking-wider mb-0.5">
                           {label}
                         </div>
-                        <div className="text-sm font-semibold text-surface-900 dark:text-surface-100">{value}</div>
+                        <div className="text-sm font-semibold text-surface-900 dark:text-surface-100 break-words [overflow-wrap:anywhere]">{value}</div>
                       </div>
                     </div>
                   )}
@@ -163,7 +163,7 @@ export default function Contact() {
           {/* Contact Form */}
           <AnimatedSection direction="right">
             <div
-              className="p-8 rounded-2xl border shadow-sm"
+              className="p-5 sm:p-8 rounded-2xl border shadow-sm"
               style={{
                 background: "var(--card-bg)",
                 borderColor: "var(--card-border)",

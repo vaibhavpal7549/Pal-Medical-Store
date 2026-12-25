@@ -70,7 +70,7 @@ export default function WhyChooseUs() {
           {reasons.map(({ icon: Icon, title, desc }, i) => (
             <AnimatedSection key={title} delay={i * 0.08}>
               <div
-                className="group relative flex items-start gap-5 p-6 rounded-2xl border card-hover h-full shadow-xs hover:shadow-lg transition-all"
+                className="group relative flex items-start gap-4 sm:gap-5 p-5 sm:p-6 rounded-2xl border card-hover h-full shadow-xs hover:shadow-lg transition-all"
                 style={{
                   background: "var(--card-bg)",
                   borderColor: "var(--card-border)",
@@ -79,7 +79,7 @@ export default function WhyChooseUs() {
                 <div className="shrink-0 w-12 h-12 rounded-xl gradient-bg flex items-center justify-center shadow-md group-hover:shadow-lg group-hover:scale-110 transition-all duration-300">
                   <Icon className="w-6 h-6 text-white" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-lg font-bold mb-1.5 text-surface-900 dark:text-surface-50">{title}</h3>
                   <p className="text-sm text-surface-700 dark:text-surface-300 leading-relaxed">
                     {desc}

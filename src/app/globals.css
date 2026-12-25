@@ -93,6 +93,7 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
+  overflow-x: clip;
 }
 
 body {
@@ -103,6 +104,7 @@ body {
   transition: background 0.3s ease, color 0.3s ease;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
 }
 
 /* ── Keyframe Animations ─────────────────────────────────── */
@@ -220,8 +222,15 @@ body {
 }
 
 .section-padding {
-  padding-top: 5rem;
-  padding-bottom: 5rem;
+  padding-top: 3.5rem;
+  padding-bottom: 3.5rem;
+}
+
+@media (min-width: 640px) {
+  .section-padding {
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+  }
 }
 
 @media (min-width: 768px) {
@@ -472,11 +481,11 @@ input[type="number"]::-webkit-outer-spin-button {
   top: 50%;
   transform: translateY(-50%);
   z-index: 10;
-  width: 3rem;
-  height: 3rem;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(8px);
   color: white;
   display: flex;
@@ -486,6 +495,14 @@ input[type="number"]::-webkit-outer-spin-button {
   transition: all 0.25s ease;
 }
 
+@media (min-width: 768px) {
+  .lightbox-nav {
+    width: 3rem;
+    height: 3rem;
+    background: rgba(255, 255, 255, 0.06);
+  }
+}
+
 .lightbox-nav:hover {
   background: rgba(22, 163, 74, 0.6);
   border-color: rgba(22, 163, 74, 0.4);
@@ -493,11 +510,11 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 .lightbox-nav-prev {
-  left: 1rem;
+  left: 0.5rem;
 }
 
 .lightbox-nav-next {
-  right: 1rem;
+  right: 0.5rem;
 }
 
 @media (min-width: 768px) {

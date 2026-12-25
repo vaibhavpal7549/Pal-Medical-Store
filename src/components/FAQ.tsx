@@ -82,9 +82,9 @@ export default function FAQ() {
                   <button
                     id={`faq-${i}`}
                     onClick={() => setOpenIndex(isOpen ? null : i)}
-                    className="w-full flex items-center justify-between gap-4 p-5 text-left transition-colors hover:bg-surface-50/50 dark:hover:bg-surface-800/50"
+                    className="w-full flex items-center justify-between gap-3 sm:gap-4 p-4 sm:p-5 text-left transition-colors hover:bg-surface-50/50 dark:hover:bg-surface-800/50"
                   >
-                    <span className="text-sm sm:text-base font-bold text-surface-900 dark:text-surface-100 pr-4">
+                    <span className="text-sm sm:text-base font-bold text-surface-900 dark:text-surface-100 pr-2 sm:pr-4">
                       {q}
                     </span>
                     <motion.span
