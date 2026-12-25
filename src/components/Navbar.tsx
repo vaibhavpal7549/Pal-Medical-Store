@@ -15,10 +15,12 @@ import {
   ChevronDown,
   Star,
   ExternalLink,
+  Globe,
 } from "lucide-react";
 
 const GOOGLE_REVIEW_URL = "https://gbp.grexa.ai/google-review-qr/16936";
 const JUSTDIAL_REVIEW_URL = "https://jsdl.in/DT-99WFS9JXWGD_BIZQR";
+const GREXA_WEBSITE_URL = "https://pal-medical-store.grexa.site/";
 
 const navLinks = [
   { label: "Home", href: "#home" },
@@ -191,7 +193,7 @@ export default function Navbar() {
                       e.preventDefault();
                       handleNavClick(href);
                     }}
-                    className={`relative px-2.5 xl:px-3.5 py-2 text-sm font-semibold rounded-lg whitespace-nowrap transition-colors
+                    className={`relative px-2 xl:px-2.5 py-2 text-[13px] xl:text-sm font-semibold rounded-lg whitespace-nowrap transition-colors
                       ${
                         activeSection === href.replace("#", "")
                           ? "text-brand-600 dark:text-brand-400"
@@ -202,26 +204,38 @@ export default function Navbar() {
                     {activeSection === href.replace("#", "") && (
                       <motion.div
                         layoutId="nav-indicator"
-                        className="absolute bottom-0 left-2.5 right-2.5 xl:left-3 xl:right-3 h-0.5 bg-brand-600 dark:bg-brand-400 rounded-full"
+                        className="absolute bottom-0 left-2 right-2 xl:left-2.5 xl:right-2.5 h-0.5 bg-brand-600 dark:bg-brand-400 rounded-full"
                         transition={{ type: "spring", stiffness: 380, damping: 30 }}
                       />
                     )}
                   </a>
 
                   {href === "#faq" && (
-                    <div className="relative" ref={reviewMenuRef}>
-                      <button
-                        type="button"
-                        id="nav-review-btn"
-                        aria-haspopup="menu"
-                        aria-expanded={reviewMenuOpen}
-                        onClick={() => setReviewMenuOpen((prev) => !prev)}
-                        className={`inline-flex items-center gap-1.5 px-2.5 xl:px-3.5 py-2 text-sm font-semibold rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
-                          reviewMenuOpen
-                            ? "text-brand-600 dark:text-brand-400 bg-brand-50/70 dark:bg-brand-900/20"
-                            : "text-surface-800 dark:text-surface-200 hover:text-brand-600 dark:hover:text-brand-400"
-                        }`}
+                    <>
+                      <a
+                        href={GREXA_WEBSITE_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        id="nav-website-btn"
+                        className="inline-flex items-center gap-1.5 px-2 xl:px-2.5 py-2 text-[13px] xl:text-sm font-semibold rounded-lg whitespace-nowrap transition-colors text-surface-800 dark:text-surface-200 hover:text-brand-600 dark:hover:text-brand-400"
                       >
+                        <Globe className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400 shrink-0" />
+                        Website
+                      </a>
+
+                      <div className="relative" ref={reviewMenuRef}>
+                        <button
+                          type="button"
+                          id="nav-review-btn"
+                          aria-haspopup="menu"
+                          aria-expanded={reviewMenuOpen}
+                          onClick={() => setReviewMenuOpen((prev) => !prev)}
+                          className={`inline-flex items-center gap-1.5 px-2 xl:px-2.5 py-2 text-[13px] xl:text-sm font-semibold rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
+                            reviewMenuOpen
+                              ? "text-brand-600 dark:text-brand-400 bg-brand-50/70 dark:bg-brand-900/20"
+                              : "text-surface-800 dark:text-surface-200 hover:text-brand-600 dark:hover:text-brand-400"
+                          }`}
+                        >
                         <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
                         Review Us
                         <ChevronDown
@@ -301,7 +315,8 @@ export default function Navbar() {
                           </motion.div>
                         )}
                       </AnimatePresence>
-                    </div>
+                      </div>
+                    </>
                   )}
                 </div>
               ))}
@@ -497,7 +512,22 @@ export default function Navbar() {
                     </motion.a>
 
                     {href === "#faq" && (
-                      <div className="mt-1">
+                      <div className="mt-1 space-y-1">
+                        <a
+                          href={GREXA_WEBSITE_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          id="mobile-nav-website-btn"
+                          onClick={() => setMobileOpen(false)}
+                          className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-surface-800 dark:text-surface-200 hover:bg-surface-100 dark:hover:bg-surface-800 hover:text-brand-600 transition-colors"
+                        >
+                          <span className="flex items-center gap-3">
+                            <Globe className="w-4 h-4 text-brand-600 dark:text-brand-400" />
+                            Website
+                          </span>
+                          <ExternalLink className="w-3.5 h-3.5 text-surface-400" />
+                        </a>
+
                         <button
                           type="button"
                           id="mobile-nav-review-btn"
