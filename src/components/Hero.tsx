@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import {
   Phone,
-  MessageCircle,
   MapPin,
   ArrowDown,
   ShieldCheck,
@@ -14,7 +13,9 @@ import {
   Star,
   ChevronDown,
   ExternalLink,
+  Globe,
 } from "lucide-react";
+import { WhatsAppIcon } from "./WhatsAppIcon";
 
 const badges = [
   { icon: ShieldCheck, label: "100% Genuine" },
@@ -24,6 +25,7 @@ const badges = [
 
 const GOOGLE_REVIEW_URL = "https://gbp.grexa.ai/google-review-qr/16936";
 const JUSTDIAL_REVIEW_URL = "https://jsdl.in/DT-99WFS9JXWGD_BIZQR";
+const GREXA_WEBSITE_URL = "https://pal-medical-store.grexa.site/";
 
 export default function Hero() {
   const [isReviewOpen, setIsReviewOpen] = useState(false);
@@ -81,7 +83,7 @@ export default function Hero() {
 
       {/* Content */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 lg:py-40 w-full">
-        <div className="max-w-4xl">
+        <div className="max-w-5xl">
           {/* Trust Badges */}
           <div className="flex flex-wrap gap-3 mb-8">
             {badges.map(({ icon: Icon, label }) => (
@@ -128,7 +130,7 @@ export default function Hero() {
               id="hero-whatsapp-btn"
               className="inline-flex items-center gap-2.5 px-7 py-3.5 bg-[#25D366] text-white font-bold rounded-2xl shadow-xl hover:shadow-2xl hover:bg-[#20ba59] hover:scale-[1.02] transition-all duration-300 text-sm sm:text-base border border-white/20"
             >
-              <MessageCircle className="w-5 h-5" />
+              <WhatsAppIcon className="w-5 h-5" />
               WhatsApp Us
             </a>
             <a
@@ -232,6 +234,17 @@ export default function Hero() {
                 )}
               </AnimatePresence>
             </div>
+
+            <a
+              href={GREXA_WEBSITE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              id="hero-website-btn"
+              className="inline-flex items-center gap-2.5 px-7 py-3.5 bg-white/15 text-white font-bold rounded-2xl backdrop-blur-md border border-white/30 hover:bg-white/25 hover:scale-[1.02] transition-all duration-300 text-sm sm:text-base shadow-lg"
+            >
+              <Globe className="w-5 h-5" />
+              Website
+            </a>
           </div>
 
           {/* Stats */}

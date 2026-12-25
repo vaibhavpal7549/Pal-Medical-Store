@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MessageCircle, ArrowUp, Phone } from "lucide-react";
+import { ArrowUp, Phone } from "lucide-react";
+import { WhatsAppIcon } from "./WhatsAppIcon";
 
 export default function FloatingButtons() {
   const [showBackToTop, setShowBackToTop] = useState(false);
@@ -29,7 +30,7 @@ export default function FloatingButtons() {
         }}
         aria-label="Chat on WhatsApp"
       >
-        <MessageCircle className="w-6 h-6" />
+        <WhatsAppIcon className="w-7 h-7" />
         {/* Pulse ring */}
         <span className="absolute inset-0 rounded-full bg-[#25D366] animate-ping opacity-20" />
       </motion.a>

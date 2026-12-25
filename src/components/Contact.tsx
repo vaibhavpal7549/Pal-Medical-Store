@@ -4,13 +4,13 @@ import { useState, FormEvent } from "react";
 import AnimatedSection from "./AnimatedSection";
 import {
   Phone,
-  MessageCircle,
   Mail,
   MapPin,
   Clock,
   Send,
   CheckCircle,
 } from "lucide-react";
+import { WhatsAppIcon } from "./WhatsAppIcon";
 
 const contactInfo = [
   {
@@ -22,7 +22,7 @@ const contactInfo = [
     bg: "bg-blue-50 dark:bg-blue-900/20",
   },
   {
-    icon: MessageCircle,
+    icon: WhatsAppIcon,
     label: "WhatsApp",
     value: "+91 73939 70252",
     href: "https://wa.me/917393970252",
