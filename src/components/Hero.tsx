@@ -133,17 +133,6 @@ export default function Hero() {
               <WhatsAppIcon className="w-5 h-5" />
               WhatsApp Us
             </a>
-            <a
-              href="https://www.google.com/maps/place/Pal+Medical+Store/@26.0374607,82.5171226,17z/data=!3m1!4b1!4m6!3m5!1s0x399067c1e5d490af:0x34bd9d6d7ca43a89!8m2!3d26.0374608!4d82.5219935!16s%2Fg%2F11h4_zzhpk?entry=ttu&g_ep=EgoyMDI2MDYxMC4wIKXMDSoASAFQAw%3D%3D"
-              target="_blank"
-              rel="noopener noreferrer"
-              id="hero-directions-btn"
-              className="inline-flex items-center gap-2.5 px-7 py-3.5 bg-white/15 text-white font-bold rounded-2xl backdrop-blur-md border border-white/30 hover:bg-white/25 hover:scale-[1.02] transition-all duration-300 text-sm sm:text-base shadow-lg"
-            >
-              <MapPin className="w-5 h-5" />
-              Get Directions
-            </a>
-
             {/* Review Us Dropdown */}
             <div className="relative" ref={reviewMenuRef}>
               <button
@@ -244,6 +233,16 @@ export default function Hero() {
             >
               <Globe className="w-5 h-5" />
               Website
+            </a>
+            <a
+              href="https://www.google.com/maps/place/Pal+Medical+Store/@26.0374607,82.5171226,17z/data=!3m1!4b1!4m6!3m5!1s0x399067c1e5d490af:0x34bd9d6d7ca43a89!8m2!3d26.0374608!4d82.5219935!16s%2Fg%2F11h4_zzhpk?entry=ttu&g_ep=EgoyMDI2MDYxMC4wIKXMDSoASAFQAw%3D%3D"
+              target="_blank"
+              rel="noopener noreferrer"
+              id="hero-directions-btn"
+              className="inline-flex items-center gap-2.5 px-7 py-3.5 bg-white/15 text-white font-bold rounded-2xl backdrop-blur-md border border-white/30 hover:bg-white/25 hover:scale-[1.02] transition-all duration-300 text-sm sm:text-base shadow-lg"
+            >
+              <MapPin className="w-5 h-5" />
+              Get Directions
             </a>
           </div>
 
