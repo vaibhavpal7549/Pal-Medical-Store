@@ -208,7 +208,7 @@ export default function Navbar() {
                     )}
                   </a>
 
-                  {href === "#contact" && (
+                  {href === "#faq" && (
                     <div className="relative" ref={reviewMenuRef}>
                       <button
                         type="button"
@@ -240,7 +240,7 @@ export default function Navbar() {
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: 6, scale: 0.96 }}
                             transition={{ duration: 0.18, ease: "easeOut" }}
-                            className="absolute left-0 mt-2 w-56 rounded-2xl bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-700 shadow-2xl p-1.5 z-50"
+                            className="absolute right-0 mt-2 w-56 rounded-2xl bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-700 shadow-2xl p-1.5 z-50"
                           >
                             <a
                               href={GOOGLE_REVIEW_URL}
@@ -496,7 +496,7 @@ export default function Navbar() {
                       {label}
                     </motion.a>
 
-                    {href === "#contact" && (
+                    {href === "#faq" && (
                       <div className="mt-1">
                         <button
                           type="button"
