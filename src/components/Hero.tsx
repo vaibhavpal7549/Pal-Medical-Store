@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useState, useRef, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import {
   Phone,
@@ -10,6 +11,9 @@ import {
   ShieldCheck,
   Clock,
   Truck,
+  Star,
+  ChevronDown,
+  ExternalLink,
 } from "lucide-react";
 
 const badges = [
@@ -18,7 +22,37 @@ const badges = [
   { icon: Truck, label: "Home Delivery" },
 ];
 
+const GOOGLE_REVIEW_URL = "https://gbp.grexa.ai/google-review-qr/16936";
+const JUSTDIAL_REVIEW_URL = "https://jsdl.in/DT-99WFS9JXWGD_BIZQR";
+
 export default function Hero() {
+  const [isReviewOpen, setIsReviewOpen] = useState(false);
+  const reviewMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        reviewMenuRef.current &&
+        !reviewMenuRef.current.contains(event.target as Node)
+      ) {
+        setIsReviewOpen(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsReviewOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
   return (
     <section
       id="home"
@@ -47,7 +81,7 @@ export default function Hero() {
 
       {/* Content */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 lg:py-40 w-full">
-        <div className="max-w-3xl">
+        <div className="max-w-4xl">
           {/* Trust Badges */}
           <div className="flex flex-wrap gap-3 mb-8">
             {badges.map(({ icon: Icon, label }) => (
@@ -62,7 +96,7 @@ export default function Hero() {
           </div>
 
           {/* Heading */}
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold text-white leading-[1.1] tracking-tight">
+          <h1 className="max-w-3xl text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold text-white leading-[1.1] tracking-tight">
             Your Trusted{" "}
             <span className="relative">
               <span className="relative z-10">Pharmacy</span>
@@ -107,6 +141,97 @@ export default function Hero() {
               <MapPin className="w-5 h-5" />
               Get Directions
             </a>
+
+            {/* Review Us Dropdown */}
+            <div className="relative" ref={reviewMenuRef}>
+              <button
+                type="button"
+                id="hero-review-btn"
+                aria-haspopup="menu"
+                aria-expanded={isReviewOpen}
+                onClick={() => setIsReviewOpen((prev) => !prev)}
+                className="inline-flex items-center gap-2.5 px-7 py-3.5 bg-white/15 text-white font-bold rounded-2xl backdrop-blur-md border border-amber-300/60 hover:bg-white/25 hover:border-amber-300 hover:scale-[1.02] transition-all duration-300 text-sm sm:text-base shadow-lg cursor-pointer"
+              >
+                <Star className="w-5 h-5 text-amber-300 fill-amber-300" />
+                Review Us
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform duration-200 ${
+                    isReviewOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              <AnimatePresence>
+                {isReviewOpen && (
+                  <motion.div
+                    role="menu"
+                    aria-label="Review options"
+                    initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                    transition={{ duration: 0.18, ease: "easeOut" }}
+                    className="absolute left-0 mt-2.5 w-56 rounded-2xl bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-700 shadow-2xl p-1.5 z-30"
+                  >
+                    <a
+                      href={GOOGLE_REVIEW_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      role="menuitem"
+                      id="hero-review-google-link"
+                      onClick={() => setIsReviewOpen(false)}
+                      className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-surface-800 dark:text-surface-100 hover:bg-brand-50 dark:hover:bg-surface-800 transition-colors"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <svg
+                          className="w-4 h-4 shrink-0"
+                          viewBox="0 0 24 24"
+                          aria-hidden="true"
+                        >
+                          <path
+                            fill="#4285F4"
+                            d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                          />
+                          <path
+                            fill="#34A853"
+                            d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14A11.995 11.995 0 0 0 12 24Z"
+                          />
+                          <path
+                            fill="#FBBC05"
+                            d="M5.28 14.24A7.2 7.2 0 0 1 4.9 12c0-.78.14-1.54.38-2.24V6.62H1.29A11.995 11.995 0 0 0 0 12c0 1.92.46 3.74 1.29 5.38l3.99-3.14Z"
+                          />
+                          <path
+                            fill="#EA4335"
+                            d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.29 6.62l3.99 3.14C6.23 6.86 8.88 4.75 12 4.75Z"
+                          />
+                        </svg>
+                        On Google
+                      </span>
+                      <ExternalLink className="w-3.5 h-3.5 text-surface-400" />
+                    </a>
+                    <a
+                      href={JUSTDIAL_REVIEW_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      role="menuitem"
+                      id="hero-review-justdial-link"
+                      onClick={() => setIsReviewOpen(false)}
+                      className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-surface-800 dark:text-surface-100 hover:bg-brand-50 dark:hover:bg-surface-800 transition-colors"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <span
+                          aria-hidden="true"
+                          className="w-4 h-4 rounded-sm bg-[#FF6600] text-white text-[9px] font-black flex items-center justify-center leading-none shrink-0"
+                        >
+                          Jd
+                        </span>
+                        On Just Dial
+                      </span>
+                      <ExternalLink className="w-3.5 h-3.5 text-surface-400" />
+                    </a>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
 
           {/* Stats */}
