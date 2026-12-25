@@ -26,15 +26,6 @@ interface GalleryImage {
 
 const galleryImages: GalleryImage[] = [
   {
-    id: 1,
-    src: "https://images.unsplash.com/photo-1631549916768-4be72c5bfbf4?w=800&q=80",
-    alt: "Pal Medical Store – modern pharmacy storefront view",
-    category: "store",
-    label: "Store Front",
-    width: 800,
-    height: 600,
-  },
-  {
     id: 2,
     src: "https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=800&q=80",
     alt: "Pal Medical Store – well-organized medicine shelves",
@@ -79,15 +70,7 @@ const galleryImages: GalleryImage[] = [
     width: 800,
     height: 600,
   },
-  {
-    id: 7,
-    src: "https://images.unsplash.com/photo-1576602976047-174e57a47881?w=800&q=80",
-    alt: "Pal Medical Store – pharmacy interior with organized shelves",
-    category: "store",
-    label: "Pharmacy Interior",
-    width: 800,
-    height: 600,
-  },
+
   {
     id: 8,
     src: "https://images.unsplash.com/photo-1471864190281-a93a3070b6de?w=800&q=80",
@@ -106,15 +89,7 @@ const galleryImages: GalleryImage[] = [
     width: 800,
     height: 600,
   },
-  {
-    id: 10,
-    src: "https://images.unsplash.com/photo-1607619056574-7b8d3ee536b2?w=800&q=80",
-    alt: "Pal Medical Store – prescription counter",
-    category: "store",
-    label: "Prescription Counter",
-    width: 800,
-    height: 600,
-  },
+
   {
     id: 11,
     src: "https://images.unsplash.com/photo-1603398938378-e54eab446dde?w=800&q=80",
@@ -124,15 +99,7 @@ const galleryImages: GalleryImage[] = [
     width: 800,
     height: 600,
   },
-  {
-    id: 12,
-    src: "https://images.unsplash.com/photo-1530497610245-94d3c16cda28?w=800&q=80",
-    alt: "Pal Medical Store – medicine packaging and delivery",
-    category: "services",
-    label: "Medicine Packaging",
-    width: 800,
-    height: 600,
-  },
+
 ];
 
 const filterCategories = [

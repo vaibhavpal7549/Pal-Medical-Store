@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "@/context/ThemeContext";
@@ -13,7 +13,12 @@ import {
   Search,
   Pill,
   ChevronDown,
+  Star,
+  ExternalLink,
 } from "lucide-react";
+
+const GOOGLE_REVIEW_URL = "https://gbp.grexa.ai/google-review-qr/16936";
+const JUSTDIAL_REVIEW_URL = "https://jsdl.in/DT-99WFS9JXWGD_BIZQR";
 
 const navLinks = [
   { label: "Home", href: "#home" },
@@ -32,7 +37,34 @@ export default function Navbar() {
   const [activeSection, setActiveSection] = useState("home");
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [reviewMenuOpen, setReviewMenuOpen] = useState(false);
+  const [mobileReviewOpen, setMobileReviewOpen] = useState(false);
+  const reviewMenuRef = useRef<HTMLDivElement>(null);
   const { theme, toggleTheme } = useTheme();
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        reviewMenuRef.current &&
+        !reviewMenuRef.current.contains(event.target as Node)
+      ) {
+        setReviewMenuOpen(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setReviewMenuOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -150,31 +182,128 @@ export default function Navbar() {
             </a>
 
             {/* Desktop Links */}
-            <div className="hidden lg:flex items-center gap-1">
+            <div className="hidden lg:flex items-center gap-0.5 xl:gap-1">
               {navLinks.map(({ label, href }) => (
-                <a
-                  key={href}
-                  href={href}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavClick(href);
-                  }}
-                  className={`relative px-3.5 py-2 text-sm font-semibold rounded-lg transition-colors
-                    ${
-                      activeSection === href.replace("#", "")
-                        ? "text-brand-600 dark:text-brand-400"
-                        : "text-surface-800 dark:text-surface-200 hover:text-brand-600 dark:hover:text-brand-400"
-                    }`}
-                >
-                  {label}
-                  {activeSection === href.replace("#", "") && (
-                    <motion.div
-                      layoutId="nav-indicator"
-                      className="absolute bottom-0 left-3 right-3 h-0.5 bg-brand-600 dark:bg-brand-400 rounded-full"
-                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                    />
+                <div key={href} className="contents">
+                  <a
+                    href={href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavClick(href);
+                    }}
+                    className={`relative px-2.5 xl:px-3.5 py-2 text-sm font-semibold rounded-lg whitespace-nowrap transition-colors
+                      ${
+                        activeSection === href.replace("#", "")
+                          ? "text-brand-600 dark:text-brand-400"
+                          : "text-surface-800 dark:text-surface-200 hover:text-brand-600 dark:hover:text-brand-400"
+                      }`}
+                  >
+                    {label}
+                    {activeSection === href.replace("#", "") && (
+                      <motion.div
+                        layoutId="nav-indicator"
+                        className="absolute bottom-0 left-2.5 right-2.5 xl:left-3 xl:right-3 h-0.5 bg-brand-600 dark:bg-brand-400 rounded-full"
+                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      />
+                    )}
+                  </a>
+
+                  {href === "#contact" && (
+                    <div className="relative" ref={reviewMenuRef}>
+                      <button
+                        type="button"
+                        id="nav-review-btn"
+                        aria-haspopup="menu"
+                        aria-expanded={reviewMenuOpen}
+                        onClick={() => setReviewMenuOpen((prev) => !prev)}
+                        className={`inline-flex items-center gap-1.5 px-2.5 xl:px-3.5 py-2 text-sm font-semibold rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
+                          reviewMenuOpen
+                            ? "text-brand-600 dark:text-brand-400 bg-brand-50/70 dark:bg-brand-900/20"
+                            : "text-surface-800 dark:text-surface-200 hover:text-brand-600 dark:hover:text-brand-400"
+                        }`}
+                      >
+                        <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
+                        Review Us
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                            reviewMenuOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
+
+                      <AnimatePresence>
+                        {reviewMenuOpen && (
+                          <motion.div
+                            role="menu"
+                            aria-label="Review options"
+                            initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                            transition={{ duration: 0.18, ease: "easeOut" }}
+                            className="absolute left-0 mt-2 w-56 rounded-2xl bg-white dark:bg-surface-900 border border-surface-200 dark:border-surface-700 shadow-2xl p-1.5 z-50"
+                          >
+                            <a
+                              href={GOOGLE_REVIEW_URL}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              role="menuitem"
+                              id="nav-review-google-link"
+                              onClick={() => setReviewMenuOpen(false)}
+                              className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-surface-800 dark:text-surface-100 hover:bg-brand-50 dark:hover:bg-surface-800 transition-colors"
+                            >
+                              <span className="flex items-center gap-2.5">
+                                <svg
+                                  className="w-4 h-4 shrink-0"
+                                  viewBox="0 0 24 24"
+                                  aria-hidden="true"
+                                >
+                                  <path
+                                    fill="#4285F4"
+                                    d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                                  />
+                                  <path
+                                    fill="#34A853"
+                                    d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14A11.995 11.995 0 0 0 12 24Z"
+                                  />
+                                  <path
+                                    fill="#FBBC05"
+                                    d="M5.28 14.24A7.2 7.2 0 0 1 4.9 12c0-.78.14-1.54.38-2.24V6.62H1.29A11.995 11.995 0 0 0 0 12c0 1.92.46 3.74 1.29 5.38l3.99-3.14Z"
+                                  />
+                                  <path
+                                    fill="#EA4335"
+                                    d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.29 6.62l3.99 3.14C6.23 6.86 8.88 4.75 12 4.75Z"
+                                  />
+                                </svg>
+                                On Google
+                              </span>
+                              <ExternalLink className="w-3.5 h-3.5 text-surface-400" />
+                            </a>
+                            <a
+                              href={JUSTDIAL_REVIEW_URL}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              role="menuitem"
+                              id="nav-review-justdial-link"
+                              onClick={() => setReviewMenuOpen(false)}
+                              className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-surface-800 dark:text-surface-100 hover:bg-brand-50 dark:hover:bg-surface-800 transition-colors"
+                            >
+                              <span className="flex items-center gap-2.5">
+                                <span
+                                  aria-hidden="true"
+                                  className="w-4 h-4 rounded-sm bg-[#FF6600] text-white text-[9px] font-black flex items-center justify-center leading-none shrink-0"
+                                >
+                                  Jd
+                                </span>
+                                On Just Dial
+                              </span>
+                              <ExternalLink className="w-3.5 h-3.5 text-surface-400" />
+                            </a>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
                   )}
-                </a>
+                </div>
               ))}
             </div>
 
@@ -347,25 +476,118 @@ export default function Navbar() {
               </div>
               <div className="p-4 space-y-1 overflow-y-auto max-h-[calc(100vh-10rem)]">
                 {navLinks.map(({ label, href }, i) => (
-                  <motion.a
-                    key={href}
-                    href={href}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.05 }}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleNavClick(href);
-                    }}
-                    className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-colors ${
-                      activeSection === href.replace("#", "")
-                        ? "bg-brand-50 dark:bg-brand-900/20 text-brand-600 dark:text-brand-400 font-bold"
-                        : "text-surface-800 dark:text-surface-200 hover:bg-surface-100 dark:hover:bg-surface-800 hover:text-brand-600"
-                    }`}
-                  >
-                    <ChevronDown className="w-4 h-4 -rotate-90" />
-                    {label}
-                  </motion.a>
+                  <div key={href}>
+                    <motion.a
+                      href={href}
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: i * 0.05 }}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleNavClick(href);
+                      }}
+                      className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-colors ${
+                        activeSection === href.replace("#", "")
+                          ? "bg-brand-50 dark:bg-brand-900/20 text-brand-600 dark:text-brand-400 font-bold"
+                          : "text-surface-800 dark:text-surface-200 hover:bg-surface-100 dark:hover:bg-surface-800 hover:text-brand-600"
+                      }`}
+                    >
+                      <ChevronDown className="w-4 h-4 -rotate-90" />
+                      {label}
+                    </motion.a>
+
+                    {href === "#contact" && (
+                      <div className="mt-1">
+                        <button
+                          type="button"
+                          id="mobile-nav-review-btn"
+                          aria-expanded={mobileReviewOpen}
+                          onClick={() => setMobileReviewOpen((prev) => !prev)}
+                          className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-surface-800 dark:text-surface-200 hover:bg-surface-100 dark:hover:bg-surface-800 hover:text-brand-600 transition-colors cursor-pointer"
+                        >
+                          <span className="flex items-center gap-3">
+                            <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
+                            Review Us
+                          </span>
+                          <ChevronDown
+                            className={`w-4 h-4 transition-transform duration-200 ${
+                              mobileReviewOpen ? "rotate-180" : ""
+                            }`}
+                          />
+                        </button>
+                        <AnimatePresence>
+                          {mobileReviewOpen && (
+                            <motion.div
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: "auto", opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.2 }}
+                              className="overflow-hidden pl-4 space-y-1 mt-1"
+                            >
+                              <a
+                                href={GOOGLE_REVIEW_URL}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => {
+                                  setMobileReviewOpen(false);
+                                  setMobileOpen(false);
+                                }}
+                                className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-surface-700 dark:text-surface-200 hover:bg-brand-50 dark:hover:bg-surface-800 transition-colors"
+                              >
+                                <span className="flex items-center gap-2.5">
+                                  <svg
+                                    className="w-4 h-4 shrink-0"
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                  >
+                                    <path
+                                      fill="#4285F4"
+                                      d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                                    />
+                                    <path
+                                      fill="#34A853"
+                                      d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14A11.995 11.995 0 0 0 12 24Z"
+                                    />
+                                    <path
+                                      fill="#FBBC05"
+                                      d="M5.28 14.24A7.2 7.2 0 0 1 4.9 12c0-.78.14-1.54.38-2.24V6.62H1.29A11.995 11.995 0 0 0 0 12c0 1.92.46 3.74 1.29 5.38l3.99-3.14Z"
+                                    />
+                                    <path
+                                      fill="#EA4335"
+                                      d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.29 6.62l3.99 3.14C6.23 6.86 8.88 4.75 12 4.75Z"
+                                    />
+                                  </svg>
+                                  On Google
+                                </span>
+                                <ExternalLink className="w-3.5 h-3.5 text-surface-400" />
+                              </a>
+                              <a
+                                href={JUSTDIAL_REVIEW_URL}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => {
+                                  setMobileReviewOpen(false);
+                                  setMobileOpen(false);
+                                }}
+                                className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-surface-700 dark:text-surface-200 hover:bg-brand-50 dark:hover:bg-surface-800 transition-colors"
+                              >
+                                <span className="flex items-center gap-2.5">
+                                  <span
+                                    aria-hidden="true"
+                                    className="w-4 h-4 rounded-sm bg-[#FF6600] text-white text-[9px] font-black flex items-center justify-center leading-none shrink-0"
+                                  >
+                                    Jd
+                                  </span>
+                                  On Just Dial
+                                </span>
+                                <ExternalLink className="w-3.5 h-3.5 text-surface-400" />
+                              </a>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    )}
+                  </div>
                 ))}
               </div>
               <div className="absolute bottom-0 left-0 right-0 p-4 border-t" style={{ borderColor: "var(--card-border)" }}>
