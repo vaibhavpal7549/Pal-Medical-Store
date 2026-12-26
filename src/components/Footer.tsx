@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Phone,
   Mail,
@@ -67,8 +69,15 @@ const socialLinks = [
 ];
 
 export default function Footer() {
+  const pathname = usePathname();
+  const router = useRouter();
+
   const handleNavClick = (href: string) => {
     const id = href.replace("#", "");
+    if (pathname !== "/") {
+      router.push(`/${href}`);
+      return;
+    }
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
@@ -223,8 +232,33 @@ export default function Footer() {
           </div>
         </div>
 
+        {/* Compliance & Legal Links */}
+        <div className="mt-12 pt-6 border-t border-surface-800 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-surface-300">
+          <Link href="/compliance" className="hover:text-brand-400 transition-colors">
+            Pharmacy Compliance
+          </Link>
+          <Link href="/pharmacist" className="hover:text-brand-400 transition-colors">
+            Registered Pharmacist
+          </Link>
+          <Link href="/products" className="hover:text-brand-400 transition-colors">
+            Medicine Availability
+          </Link>
+          <Link href="/compliance#licence-info" className="hover:text-brand-400 transition-colors">
+            Drug Licence Information
+          </Link>
+          <Link href="/privacy-policy" className="hover:text-brand-400 transition-colors">
+            Privacy Policy
+          </Link>
+          <Link href="/terms" className="hover:text-brand-400 transition-colors">
+            Terms and Conditions
+          </Link>
+          <Link href="/disclaimer" className="hover:text-brand-400 transition-colors">
+            Disclaimer
+          </Link>
+        </div>
+
         {/* Bottom Bar */}
-        <div className="mt-12 pt-8 border-t border-surface-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="mt-6 pt-6 border-t border-surface-800/70 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-surface-400 text-center sm:text-left">
             © {new Date().getFullYear()} Pal Medical Store. All rights reserved.
           </p>

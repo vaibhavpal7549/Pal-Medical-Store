@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import AnimatedSection from "./AnimatedSection";
 import {
   Pill,
@@ -8,6 +9,8 @@ import {
   Baby,
   Activity,
   Cpu,
+  ArrowRight,
+  Search,
 } from "lucide-react";
 
 const categories = [
@@ -123,6 +126,17 @@ export default function Products() {
             )
           )}
         </div>
+
+        <AnimatedSection className="text-center mt-10">
+          <Link
+            href="/products"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl gradient-bg text-white text-sm font-bold shadow-md hover:opacity-95 transition-opacity"
+          >
+            <Search className="w-4 h-4" />
+            Search Live Medicine Availability
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </AnimatedSection>
       </div>
     </section>
   );

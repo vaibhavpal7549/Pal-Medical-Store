@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "@/context/ThemeContext";
@@ -16,6 +18,8 @@ import {
   Star,
   ExternalLink,
   Globe,
+  ShieldCheck,
+  UserCheck,
 } from "lucide-react";
 
 const GOOGLE_REVIEW_URL = "https://gbp.grexa.ai/google-review-qr/16936";
@@ -43,6 +47,8 @@ export default function Navbar() {
   const [mobileReviewOpen, setMobileReviewOpen] = useState(false);
   const reviewMenuRef = useRef<HTMLDivElement>(null);
   const { theme, toggleTheme } = useTheme();
+  const pathname = usePathname();
+  const router = useRouter();
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -98,13 +104,21 @@ export default function Navbar() {
   const handleNavClick = useCallback(
     (href: string) => {
       setMobileOpen(false);
+      if (href.startsWith("/")) {
+        router.push(href);
+        return;
+      }
       const id = href.replace("#", "");
+      if (pathname !== "/") {
+        router.push(`/${href}`);
+        return;
+      }
       const el = document.getElementById(id);
       if (el) {
         el.scrollIntoView({ behavior: "smooth" });
       }
     },
-    []
+    [pathname, router]
   );
 
   const medicines = [
@@ -184,7 +198,7 @@ export default function Navbar() {
             </a>
 
             {/* Desktop Links */}
-            <div className="hidden xl:flex items-center gap-0.5 xl:gap-1">
+            <div className="hidden xl:flex items-center gap-0 2xl:gap-1">
               {navLinks.map(({ label, href }) => (
                 <div key={href} className="contents">
                   <a
@@ -193,18 +207,18 @@ export default function Navbar() {
                       e.preventDefault();
                       handleNavClick(href);
                     }}
-                    className={`relative px-2 xl:px-2.5 py-2 text-[13px] xl:text-sm font-semibold rounded-lg whitespace-nowrap transition-colors
+                    className={`relative px-1.5 2xl:px-2.5 py-2 text-[12.5px] 2xl:text-sm font-semibold rounded-lg whitespace-nowrap transition-colors
                       ${
-                        activeSection === href.replace("#", "")
+                        pathname === "/" && activeSection === href.replace("#", "")
                           ? "text-brand-600 dark:text-brand-400"
                           : "text-surface-800 dark:text-surface-200 hover:text-brand-600 dark:hover:text-brand-400"
                       }`}
                   >
                     {label}
-                    {activeSection === href.replace("#", "") && (
+                    {pathname === "/" && activeSection === href.replace("#", "") && (
                       <motion.div
                         layoutId="nav-indicator"
-                        className="absolute bottom-0 left-2 right-2 xl:left-2.5 xl:right-2.5 h-0.5 bg-brand-600 dark:bg-brand-400 rounded-full"
+                        className="absolute bottom-0 left-1.5 right-1.5 2xl:left-2.5 2xl:right-2.5 h-0.5 bg-brand-600 dark:bg-brand-400 rounded-full"
                         transition={{ type: "spring", stiffness: 380, damping: 30 }}
                       />
                     )}
@@ -212,12 +226,25 @@ export default function Navbar() {
 
                   {href === "#faq" && (
                     <>
+                      <Link
+                        href="/compliance"
+                        id="nav-compliance-btn"
+                        className={`inline-flex items-center gap-1 px-1.5 2xl:px-2.5 py-2 text-[12.5px] 2xl:text-sm font-semibold rounded-lg whitespace-nowrap transition-colors ${
+                          pathname === "/compliance"
+                            ? "text-brand-600 dark:text-brand-400"
+                            : "text-surface-800 dark:text-surface-200 hover:text-brand-600 dark:hover:text-brand-400"
+                        }`}
+                      >
+                        <ShieldCheck className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400 shrink-0" />
+                        Pharmacy Compliance
+                      </Link>
+
                       <a
                         href={GREXA_WEBSITE_URL}
                         target="_blank"
                         rel="noopener noreferrer"
                         id="nav-website-btn"
-                        className="inline-flex items-center gap-1.5 px-2 xl:px-2.5 py-2 text-[13px] xl:text-sm font-semibold rounded-lg whitespace-nowrap transition-colors text-surface-800 dark:text-surface-200 hover:text-brand-600 dark:hover:text-brand-400"
+                        className="inline-flex items-center gap-1 px-1.5 2xl:px-2.5 py-2 text-[12.5px] 2xl:text-sm font-semibold rounded-lg whitespace-nowrap transition-colors text-surface-800 dark:text-surface-200 hover:text-brand-600 dark:hover:text-brand-400"
                       >
                         <Globe className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400 shrink-0" />
                         Website
@@ -230,7 +257,7 @@ export default function Navbar() {
                           aria-haspopup="menu"
                           aria-expanded={reviewMenuOpen}
                           onClick={() => setReviewMenuOpen((prev) => !prev)}
-                          className={`inline-flex items-center gap-1.5 px-2 xl:px-2.5 py-2 text-[13px] xl:text-sm font-semibold rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
+                          className={`inline-flex items-center gap-1 px-1.5 2xl:px-2.5 py-2 text-[12.5px] 2xl:text-sm font-semibold rounded-lg whitespace-nowrap transition-colors cursor-pointer ${
                             reviewMenuOpen
                               ? "text-brand-600 dark:text-brand-400 bg-brand-50/70 dark:bg-brand-900/20"
                               : "text-surface-800 dark:text-surface-200 hover:text-brand-600 dark:hover:text-brand-400"
@@ -513,6 +540,34 @@ export default function Navbar() {
 
                     {href === "#faq" && (
                       <div className="mt-1 space-y-1">
+                        <Link
+                          href="/compliance"
+                          id="mobile-nav-compliance-btn"
+                          onClick={() => setMobileOpen(false)}
+                          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-surface-800 dark:text-surface-200 hover:bg-surface-100 dark:hover:bg-surface-800 hover:text-brand-600 transition-colors"
+                        >
+                          <ShieldCheck className="w-4 h-4 text-brand-600 dark:text-brand-400" />
+                          Pharmacy Compliance
+                        </Link>
+
+                        <Link
+                          href="/products"
+                          onClick={() => setMobileOpen(false)}
+                          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-surface-800 dark:text-surface-200 hover:bg-surface-100 dark:hover:bg-surface-800 hover:text-brand-600 transition-colors"
+                        >
+                          <Pill className="w-4 h-4 text-brand-600 dark:text-brand-400" />
+                          Medicine Availability
+                        </Link>
+
+                        <Link
+                          href="/pharmacist"
+                          onClick={() => setMobileOpen(false)}
+                          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-surface-800 dark:text-surface-200 hover:bg-surface-100 dark:hover:bg-surface-800 hover:text-brand-600 transition-colors"
+                        >
+                          <UserCheck className="w-4 h-4 text-brand-600 dark:text-brand-400" />
+                          Registered Pharmacist
+                        </Link>
+
                         <a
                           href={GREXA_WEBSITE_URL}
                           target="_blank"
