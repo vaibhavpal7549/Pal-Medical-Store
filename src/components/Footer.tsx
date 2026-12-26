@@ -269,7 +269,7 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="mt-6 pt-6 border-t border-surface-800/70 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-surface-400 text-center sm:text-left">
-            © {new Date().getFullYear()} Pal Medical Store. All rights reserved.
+            © 2027 Pal Medical Store. All rights reserved.
           </p>
           <p className="text-xs text-surface-400 flex items-center gap-1">
             Made with <Heart className="w-3 h-3 text-rose-500 fill-rose-500" /> by Pal Family
