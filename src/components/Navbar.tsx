@@ -517,7 +517,7 @@ export default function Navbar() {
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <div className="p-4 space-y-1 overflow-y-auto max-h-[calc(100vh-13rem)]">
+              <div className="p-4 space-y-1 overflow-y-auto max-h-[calc(100vh-9.5rem)]">
                 {navLinks.map(({ label, href }, i) => (
                   <div key={href}>
                     <motion.a
@@ -676,7 +676,7 @@ export default function Navbar() {
                   </div>
                 ))}
               </div>
-              <div className="absolute bottom-0 left-0 right-0 p-4 border-t space-y-2.5" style={{ borderColor: "var(--card-border)" }}>
+              <div className="absolute bottom-0 left-0 right-0 p-4 border-t" style={{ borderColor: "var(--card-border)" }}>
                 <Link
                   href="/admin/login"
                   id="mobile-admin-login-btn"
@@ -686,13 +686,6 @@ export default function Navbar() {
                   <Lock className="w-4 h-4" />
                   Admin Login
                 </Link>
-                <a
-                  href="tel:+917393970252"
-                  className="flex items-center justify-center gap-2 w-full px-4 py-3 text-sm font-semibold text-white rounded-xl gradient-bg shadow-md"
-                >
-                  <Phone className="w-4 h-4" />
-                  Call Now
-                </a>
               </div>
             </motion.div>
           </>
