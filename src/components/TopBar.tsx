@@ -1,6 +1,7 @@
 "use client";
 
-import { Clock, MapPin, Phone, Mail } from "lucide-react";
+import Link from "next/link";
+import { Clock, MapPin, Phone, Mail, Lock } from "lucide-react";
 
 export default function TopBar() {
   return (
@@ -35,6 +36,14 @@ export default function TopBar() {
             <Mail className="w-3 h-3 text-brand-200 shrink-0" />
             <span>palmedicalstore98390gh@gmail.com</span>
           </a>
+          <Link
+            href="/admin/login"
+            id="topbar-admin-login-btn"
+            className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold whitespace-nowrap transition-colors"
+          >
+            <Lock className="w-3 h-3 shrink-0" />
+            <span>Admin Login</span>
+          </Link>
         </div>
       </div>
     </div>

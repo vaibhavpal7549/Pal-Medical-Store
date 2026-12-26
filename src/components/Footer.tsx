@@ -9,6 +9,7 @@ import {
   MapPin,
   ArrowUpRight,
   Heart,
+  Lock,
 } from "lucide-react";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
@@ -254,6 +255,14 @@ export default function Footer() {
           </Link>
           <Link href="/disclaimer" className="hover:text-brand-400 transition-colors">
             Disclaimer
+          </Link>
+          <Link
+            href="/admin/login"
+            id="footer-admin-login-btn"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-800 hover:bg-brand-600 text-surface-200 hover:text-white border border-surface-700 transition-colors font-semibold"
+          >
+            <Lock className="w-3 h-3" />
+            Admin Login
           </Link>
         </div>
 

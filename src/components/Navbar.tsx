@@ -20,6 +20,7 @@ import {
   Globe,
   ShieldCheck,
   UserCheck,
+  Lock,
 } from "lucide-react";
 
 const GOOGLE_REVIEW_URL = "https://gbp.grexa.ai/google-review-qr/16936";
@@ -516,7 +517,7 @@ export default function Navbar() {
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <div className="p-4 space-y-1 overflow-y-auto max-h-[calc(100vh-10rem)]">
+              <div className="p-4 space-y-1 overflow-y-auto max-h-[calc(100vh-13rem)]">
                 {navLinks.map(({ label, href }, i) => (
                   <div key={href}>
                     <motion.a
@@ -675,7 +676,16 @@ export default function Navbar() {
                   </div>
                 ))}
               </div>
-              <div className="absolute bottom-0 left-0 right-0 p-4 border-t" style={{ borderColor: "var(--card-border)" }}>
+              <div className="absolute bottom-0 left-0 right-0 p-4 border-t space-y-2.5" style={{ borderColor: "var(--card-border)" }}>
+                <Link
+                  href="/admin/login"
+                  id="mobile-admin-login-btn"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-center gap-2 w-full px-4 py-2.5 text-sm font-semibold rounded-xl border border-brand-300 dark:border-brand-700 text-brand-700 dark:text-brand-300 hover:bg-brand-50 dark:hover:bg-brand-900/20 transition-colors"
+                >
+                  <Lock className="w-4 h-4" />
+                  Admin Login
+                </Link>
                 <a
                   href="tel:+917393970252"
                   className="flex items-center justify-center gap-2 w-full px-4 py-3 text-sm font-semibold text-white rounded-xl gradient-bg shadow-md"
