@@ -1,3 +1,4 @@
+import dns from "node:dns";
 import mongoose from "mongoose";
 
 declare global {
@@ -29,11 +30,19 @@ export async function connectToDatabase(): Promise<typeof mongoose> {
   }
 
   if (!cached.promise) {
+    const connectOpts = {
+      bufferCommands: false,
+      maxPoolSize: 10,
+      serverSelectionTimeoutMS: 8000,
+    };
     cached.promise = mongoose
-      .connect(uri, {
-        bufferCommands: false,
-        maxPoolSize: 10,
-        serverSelectionTimeoutMS: 8000,
+      .connect(uri, connectOpts)
+      .catch((err) => {
+        if (err?.code === "ECONNREFUSED" && err?.syscall === "querySrv") {
+          dns.setServers(["8.8.8.8", "1.1.1.1"]);
+          return mongoose.connect(uri, connectOpts);
+        }
+        throw err;
       })
       .catch((err) => {
         cached.promise = null;

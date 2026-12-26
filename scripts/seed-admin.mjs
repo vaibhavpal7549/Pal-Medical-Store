@@ -7,6 +7,7 @@
  * Never hardcodes credentials. Safe to run multiple times (idempotent upsert).
  */
 
+import dns from "node:dns";
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 
@@ -43,7 +44,16 @@ const AdminUser =
   mongoose.models.AdminUser || mongoose.model("AdminUser", AdminUserSchema);
 
 async function main() {
-  await mongoose.connect(uri);
+  try {
+    await mongoose.connect(uri);
+  } catch (err) {
+    if (err?.code === "ECONNREFUSED" && err?.syscall === "querySrv") {
+      dns.setServers(["8.8.8.8", "1.1.1.1"]);
+      await mongoose.connect(uri);
+    } else {
+      throw err;
+    }
+  }
   const passwordHash = await bcrypt.hash(password, 12);
 
   await AdminUser.findOneAndUpdate(
