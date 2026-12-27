@@ -304,7 +304,7 @@ export default function AdminDashboardPage() {
                   No activity recorded yet.
                 </p>
               ) : (
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-slate-100 max-h-[42rem] overflow-y-auto pr-2">
                   {data.recentActivities.map((act) => (
                     <div key={act.id} className="py-3 text-sm">
                       <div className="font-semibold text-slate-900">
@@ -323,20 +323,22 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-4">
-              <h2 className="font-bold text-slate-900 text-sm sm:text-base">
-                Existing Website Claims Pending Owner Verification
-              </h2>
-              <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+              <div className="flex items-center justify-between">
+                <h2 className="font-bold text-slate-900 flex items-center gap-2 text-sm sm:text-base">
+                  <AlertTriangle className="w-4 h-4 text-amber-500" />
+                  Existing Website Claims Pending Owner Verification
+                </h2>
+              </div>
+              <div className="divide-y divide-slate-100 max-h-[42rem] overflow-y-auto pr-2">
                 {COMPLIANCE_CLAIMS_TO_VERIFY.map((item) => (
-                  <div
-                    key={item.claim}
-                    className="rounded-xl bg-amber-50/70 border border-amber-200 p-3 text-xs space-y-1"
-                  >
-                    <div className="font-bold text-amber-950">{item.claim}</div>
-                    <div className="text-amber-800/80 font-medium">
+                  <div key={item.claim} className="py-3 text-sm space-y-0.5">
+                    <div className="font-semibold text-slate-900">
+                      {item.claim}
+                    </div>
+                    <div className="text-xs font-medium text-amber-700">
                       Where: {item.location}
                     </div>
-                    <div className="text-slate-700 leading-relaxed">
+                    <div className="text-xs text-slate-500 leading-relaxed">
                       {item.note}
                     </div>
                   </div>
