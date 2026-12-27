@@ -11,8 +11,10 @@ import {
   XCircle,
   Eye,
   EyeOff,
+  Camera,
 } from "lucide-react";
 import AdminShell from "@/components/admin/AdminShell";
+import CameraScannerModal from "@/components/admin/CameraScannerModal";
 import { MEDICINE_CATEGORIES, DOSAGE_FORMS } from "@/lib/constants";
 
 interface MedicineItem {
@@ -58,6 +60,7 @@ export default function AdminMedicinesPage() {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [scannerOpen, setScannerOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
@@ -224,14 +227,26 @@ export default function AdminMedicinesPage() {
               ))}
             </select>
           </div>
-          <button
-            type="button"
-            onClick={openAdd}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            Add Medicine
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              id="admin-scan-medicine-btn"
+              onClick={() => setScannerOpen(true)}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-emerald-600 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 text-sm font-semibold cursor-pointer"
+              title="Scan medicine strip with camera"
+            >
+              <Camera className="w-4 h-4" />
+              Scan Medicine
+            </button>
+            <button
+              type="button"
+              onClick={openAdd}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              Add Medicine
+            </button>
+          </div>
         </div>
 
         {/* Table */}
@@ -533,6 +548,13 @@ export default function AdminMedicinesPage() {
           </div>
         </div>
       )}
+      <CameraScannerModal
+        open={scannerOpen}
+        onClose={() => setScannerOpen(false)}
+        onMedicineAdded={() => {
+          void loadMedicines();
+        }}
+      />
     </AdminShell>
   );
 }
