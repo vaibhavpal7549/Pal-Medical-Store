@@ -13,7 +13,7 @@ import {
   EyeOff,
   Camera,
 } from "lucide-react";
-import AdminShell from "@/components/admin/AdminShell";
+import AdminShell, { type CurrentAdminUser } from "@/components/admin/AdminShell";
 import CameraScannerModal from "@/components/admin/CameraScannerModal";
 import { MEDICINE_CATEGORIES, DOSAGE_FORMS } from "@/lib/constants";
 
@@ -64,6 +64,8 @@ export default function AdminMedicinesPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
 
   const loadMedicines = useCallback(async () => {
     setLoading(true);
@@ -78,6 +80,7 @@ export default function AdminMedicinesPage() {
       if (!res.ok) throw new Error(json.error || "Failed to load medicines");
       setItems(json.items || []);
       setTotal(json.total || 0);
+      setSelectedIds([]);
     } catch (e) {
       setMessage({
         type: "err",
@@ -182,12 +185,66 @@ export default function AdminMedicinesPage() {
     }
   };
 
+  const allVisibleSelected =
+    items.length > 0 && items.every((m) => selectedIds.includes(m.id));
+
+  const toggleSelectAll = () => {
+    if (allVisibleSelected) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(items.map((m) => m.id));
+    }
+  };
+
+  const toggleSelectOne = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleBulkDelete = async (hard: boolean) => {
+    if (selectedIds.length === 0) return;
+    const actionLabel = hard
+      ? `PERMANENTLY delete ${selectedIds.length} selected medicine(s)? This cannot be undone.`
+      : `Remove/deactivate ${selectedIds.length} selected medicine(s) from active inventory and public site?`;
+    if (!window.confirm(actionLabel)) return;
+
+    setBulkDeleting(true);
+    setMessage(null);
+    try {
+      const res = await fetch("/api/admin/medicines/bulk-delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: selectedIds, hard }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Bulk delete failed.");
+      setMessage({
+        type: "ok",
+        text: hard
+          ? `Permanently deleted ${json.affectedCount} medicine(s).`
+          : `Removed ${json.affectedCount} medicine(s) from active inventory.`,
+      });
+      setSelectedIds([]);
+      await loadMedicines();
+    } catch (e) {
+      setMessage({
+        type: "err",
+        text: e instanceof Error ? e.message : "Bulk delete failed.",
+      });
+    } finally {
+      setBulkDeleting(false);
+    }
+  };
+
   return (
     <AdminShell
       title="Medicine Management"
       subtitle="Add, edit, toggle stock availability, and control public visibility"
       allowedRoles={["SUPERADMIN", "INVENTORY_MANAGER"]}
     >
+      {(user: CurrentAdminUser) => (
+        <>
       <div className="space-y-5">
         {message && (
           <div
@@ -251,13 +308,60 @@ export default function AdminMedicinesPage() {
 
         {/* Table */}
         <div className="rounded-2xl bg-white border border-slate-200 shadow-xs overflow-hidden">
-          <div className="px-5 py-3 border-b border-slate-200 text-xs font-semibold text-slate-500">
-            Showing {items.length} of {total} active medicines
+          <div className="px-4 sm:px-5 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
+            <div className="text-xs font-semibold text-slate-500">
+              Showing {items.length} of {total} active medicines
+            </div>
+
+            {selectedIds.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">
+                  {selectedIds.length} selected
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedIds([])}
+                  disabled={bulkDeleting}
+                  className="px-2.5 py-1 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold cursor-pointer"
+                >
+                  Clear
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleBulkDelete(false)}
+                  disabled={bulkDeleting}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Remove Selected
+                </button>
+                {user.role === "SUPERADMIN" && (
+                  <button
+                    type="button"
+                    onClick={() => void handleBulkDelete(true)}
+                    disabled={bulkDeleting}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Delete Permanently
+                  </button>
+                )}
+              </div>
+            )}
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left min-w-[780px]">
+            <table className="w-full text-sm text-left min-w-[820px]">
               <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500 border-b border-slate-200">
                 <tr>
+                  <th className="pl-4 pr-2 py-3 w-10">
+                    <input
+                      type="checkbox"
+                      checked={allVisibleSelected}
+                      onChange={toggleSelectAll}
+                      aria-label="Select all visible medicines"
+                      className="w-4 h-4 accent-emerald-600 cursor-pointer"
+                    />
+                  </th>
                   <th className="px-4 py-3">Medicine</th>
                   <th className="px-4 py-3">Generic / Mfg</th>
                   <th className="px-4 py-3">Category</th>
@@ -270,19 +374,35 @@ export default function AdminMedicinesPage() {
               <tbody className="divide-y divide-slate-100">
                 {loading ? (
                   <tr>
-                    <td colSpan={7} className="px-4 py-10 text-center text-slate-500">
+                    <td colSpan={8} className="px-4 py-10 text-center text-slate-500">
                       Loading medicines...
                     </td>
                   </tr>
                 ) : items.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-4 py-10 text-center text-slate-500">
+                    <td colSpan={8} className="px-4 py-10 text-center text-slate-500">
                       No medicines found. Click &ldquo;Add Medicine&rdquo; or use Bulk Upload.
                     </td>
                   </tr>
                 ) : (
                   items.map((m) => (
-                    <tr key={m.id} className="hover:bg-slate-50/70">
+                    <tr
+                      key={m.id}
+                      className={
+                        selectedIds.includes(m.id)
+                          ? "bg-rose-50/40"
+                          : "hover:bg-slate-50/70"
+                      }
+                    >
+                      <td className="pl-4 pr-2 py-3">
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.includes(m.id)}
+                          onChange={() => toggleSelectOne(m.id)}
+                          aria-label={`Select ${m.medicineName}`}
+                          className="w-4 h-4 accent-rose-600 cursor-pointer"
+                        />
+                      </td>
                       <td className="px-4 py-3">
                         <div className="font-bold text-slate-900">{m.medicineName}</div>
                         <div className="text-xs text-slate-500">
@@ -555,6 +675,8 @@ export default function AdminMedicinesPage() {
           void loadMedicines();
         }}
       />
+        </>
+      )}
     </AdminShell>
   );
 }

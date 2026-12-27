@@ -121,7 +121,7 @@ export const ALLOWED_DOCUMENT_TYPES = [
   "image/png",
 ] as const;
 
-export const MAX_PHOTO_BYTES = 1 * 1024 * 1024; // 1 MB
+export const MAX_PHOTO_BYTES = 5 * 1024 * 1024; // 5 MB
 export const MAX_DOCUMENT_BYTES = 2 * 1024 * 1024; // 2 MB
 export const MAX_UPLOAD_ROWS = 5000;
 export const COOKIE_NAME = "pms_admin_token";
