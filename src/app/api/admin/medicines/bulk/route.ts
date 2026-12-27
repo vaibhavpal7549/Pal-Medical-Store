@@ -3,14 +3,57 @@ import { z } from "zod";
 import { requireApiAuth } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/db";
 import { Medicine, StockUpdate } from "@/lib/models";
-import { medicineSchema } from "@/lib/validators";
 import { MAX_UPLOAD_ROWS } from "@/lib/constants";
 import { logAuditEvent } from "@/lib/audit";
+
+const NIL_VALUES = new Set(["", "nil", "nill", "null", "n/a", "na", "-", "--", "none"]);
+
+function isNilLike(value: unknown): boolean {
+  if (value === null || value === undefined) return true;
+  if (typeof value === "string") {
+    return NIL_VALUES.has(value.trim().toLowerCase());
+  }
+  return false;
+}
+
+function normalizeText(value: string): string {
+  return value.replace(/\s+/g, " ").trim();
+}
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** Match string case-insensitively allowing flexible internal whitespace. */
+function buildFlexibleExactRegex(value: string): RegExp {
+  const parts = normalizeText(value).split(" ").map(escapeRegex);
+  return new RegExp(`^\\s*${parts.join("\\s+")}\\s*$`, "i");
+}
+
+/**
+ * Dedicated bulk row schema WITHOUT destructive defaults,
+ * so blank/NIL Excel cells remain undefined and never overwrite existing DB values.
+ */
+const bulkRowSchema = z.object({
+  medicineName: z.string().trim().min(1, "Medicine name is required").max(200),
+  brandName: z.string().trim().max(200).optional(),
+  genericName: z.string().trim().max(240).optional(),
+  manufacturer: z.string().trim().max(200).optional(),
+  category: z.string().trim().max(120).optional(),
+  composition: z.string().trim().max(400).optional(),
+  strength: z.string().trim().max(100).optional(),
+  dosageForm: z.string().trim().max(80).optional(),
+  mrp: z.union([z.number().min(0).max(1000000), z.null()]).optional(),
+  mrpVerified: z.boolean().optional(),
+  availability: z.enum(["Available", "Out of Stock"]).optional(),
+  isPublished: z.boolean().optional(),
+  notes: z.string().trim().max(500).optional(),
+});
 
 const bulkImportSchema = z.object({
   fileName: z.string().trim().max(240).optional().default("bulk-upload.xlsx"),
   publishImmediately: z.boolean().optional().default(true),
-  rows: z.array(medicineSchema).min(1, "No rows provided").max(MAX_UPLOAD_ROWS),
+  rows: z.array(bulkRowSchema).min(1, "No rows provided").max(MAX_UPLOAD_ROWS),
 });
 
 export async function POST(request: Request) {
@@ -46,11 +89,11 @@ export async function POST(request: Request) {
   try {
     await connectToDatabase();
 
-    // Verify no duplicate medicineName + strength + brandName inside the payload itself
+    // Prevent duplicates inside the same uploaded spreadsheet itself
     const seen = new Set<string>();
     const dupes: string[] = [];
     for (const r of rows) {
-      const key = `${r.medicineName.toLowerCase()}|${(r.brandName || "").toLowerCase()}|${(r.strength || "").toLowerCase()}`;
+      const key = normalizeText(r.medicineName).toLowerCase();
       if (seen.has(key)) {
         dupes.push(r.medicineName);
       }
@@ -66,33 +109,79 @@ export async function POST(request: Request) {
     }
 
     for (const row of rows) {
-      const existing = await Medicine.findOne({
-        medicineName: new RegExp(`^${row.medicineName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i"),
-        strength: row.strength || "",
-        brandName: row.brandName || "",
-      });
+      const cleanName = normalizeText(row.medicineName);
+      const cleanBrand = !isNilLike(row.brandName) ? normalizeText(row.brandName!) : "";
+      const cleanGeneric = !isNilLike(row.genericName) ? normalizeText(row.genericName!) : "";
+      const cleanMfg = !isNilLike(row.manufacturer) ? normalizeText(row.manufacturer!) : "";
+      const cleanCategory = !isNilLike(row.category) ? normalizeText(row.category!) : "";
+      const cleanComposition = !isNilLike(row.composition)
+        ? normalizeText(row.composition!)
+        : "";
+      const cleanStrength = !isNilLike(row.strength) ? normalizeText(row.strength!) : "";
+      const cleanDosage = !isNilLike(row.dosageForm) ? normalizeText(row.dosageForm!) : "";
+      const cleanNotes = !isNilLike(row.notes) ? normalizeText(row.notes!) : "";
+
+      const orConditions: Record<string, unknown>[] = [
+        { medicineName: buildFlexibleExactRegex(cleanName) },
+      ];
+      if (cleanBrand && cleanStrength) {
+        orConditions.push({
+          brandName: buildFlexibleExactRegex(cleanBrand),
+          strength: buildFlexibleExactRegex(cleanStrength),
+        });
+      }
+
+      const existing = await Medicine.findOne({ $or: orConditions });
 
       if (existing) {
-        existing.genericName = row.genericName || existing.genericName;
-        existing.manufacturer = row.manufacturer || existing.manufacturer;
-        existing.category = row.category || existing.category;
-        existing.composition = row.composition || existing.composition;
-        existing.dosageForm = row.dosageForm || existing.dosageForm;
-        existing.mrp = row.mrp ?? existing.mrp;
-        existing.mrpVerified = row.mrpVerified ?? existing.mrpVerified;
-        existing.availability = row.availability;
-        existing.isPublished = publishImmediately ? row.isPublished : false;
+        // Merge safely: ONLY overwrite fields that are explicitly non-nil in the new Excel file
+        existing.medicineName = cleanName;
+        if (cleanBrand) existing.brandName = cleanBrand;
+        if (cleanGeneric) existing.genericName = cleanGeneric;
+        if (cleanMfg) existing.manufacturer = cleanMfg;
+        if (cleanCategory) existing.category = cleanCategory;
+        if (cleanComposition) existing.composition = cleanComposition;
+        if (cleanStrength) existing.strength = cleanStrength;
+        if (cleanDosage) existing.dosageForm = cleanDosage;
+        if (cleanNotes) existing.notes = cleanNotes;
+
+        if (row.mrp !== undefined && row.mrp !== null) {
+          existing.mrp = row.mrp;
+          if (row.mrpVerified !== undefined) {
+            existing.mrpVerified = row.mrpVerified;
+          }
+        } else if (row.mrpVerified !== undefined && existing.mrp !== null) {
+          existing.mrpVerified = row.mrpVerified;
+        }
+
+        if (row.availability !== undefined) {
+          existing.availability = row.availability;
+        }
+        if (row.isPublished !== undefined) {
+          existing.isPublished = publishImmediately ? row.isPublished : false;
+        }
+
         existing.isActive = true;
-        existing.notes = row.notes || existing.notes;
         existing.lastUpdatedAt = now;
         existing.updatedBy = auth.user.sub as unknown as typeof existing.updatedBy;
         await existing.save();
         updatedCount += 1;
       } else {
         await Medicine.create({
-          ...row,
-          isPublished: publishImmediately ? row.isPublished : false,
+          medicineName: cleanName,
+          brandName: cleanBrand,
+          genericName: cleanGeneric,
+          manufacturer: cleanMfg,
+          category: cleanCategory || "Other",
+          composition: cleanComposition,
+          strength: cleanStrength,
+          dosageForm: cleanDosage || "Tablet",
+          mrp: row.mrp !== undefined ? row.mrp : null,
+          mrpVerified: row.mrpVerified ?? false,
+          availability: row.availability || "Available",
+          isPublished: publishImmediately ? (row.isPublished ?? true) : false,
           isActive: true,
+          notes: cleanNotes,
           lastUpdatedAt: now,
           updatedBy: auth.user.sub,
         });
@@ -118,7 +207,7 @@ export async function POST(request: Request) {
 
     const stockUpdate = await StockUpdate.create({
       updateType: "BULK_IMPORT",
-      summary: `Bulk import from ${fileName}: ${addedCount} added, ${updatedCount} updated`,
+      summary: `Bulk import from ${fileName}: ${addedCount} added, ${updatedCount} updated (no duplicates)`,
       totalRecords,
       availableCount,
       outOfStockCount,

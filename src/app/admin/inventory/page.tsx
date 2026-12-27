@@ -23,43 +23,48 @@ interface ParsedRow {
   composition: string;
   strength: string;
   dosageForm: string;
-  availability: "Available" | "Out of Stock";
+  availability: "Available" | "Out of Stock" | "";
   mrp: number | null;
-  mrpVerified: boolean;
-  isPublished: boolean;
+  mrpVerified: boolean | undefined;
+  isPublished: boolean | undefined;
   notes: string;
   errors: string[];
 }
 
-function toBool(value: unknown, fallback = false): boolean {
+const NIL_CELLS = new Set(["", "nil", "nill", "null", "n/a", "na", "-", "--", "none"]);
+
+function cleanCell(value: unknown): string {
+  const s = String(value ?? "").replace(/\s+/g, " ").trim();
+  return NIL_CELLS.has(s.toLowerCase()) ? "" : s;
+}
+
+function toOptionalBool(value: unknown): boolean | undefined {
   if (typeof value === "boolean") return value;
-  const s = String(value ?? "").trim().toLowerCase();
+  const s = cleanCell(value).toLowerCase();
+  if (!s) return undefined;
   if (["true", "yes", "1", "y"].includes(s)) return true;
   if (["false", "no", "0", "n"].includes(s)) return false;
-  return fallback;
+  return undefined;
 }
 
 function validateRow(row: ParsedRow, allRows: ParsedRow[]): string[] {
   const errs: string[] = [];
   if (!row.medicineName.trim()) errs.push("Missing medicineName");
-  if (!row.category.trim()) errs.push("Missing category");
-  if (!["Available", "Out of Stock"].includes(row.availability)) {
-    errs.push('availability must be "Available" or "Out of Stock"');
+  if (
+    row.availability !== "" &&
+    !["Available", "Out of Stock"].includes(row.availability)
+  ) {
+    errs.push('availability must be "Available", "Out of Stock", or blank (keep existing)');
   }
   if (row.mrp !== null && (Number.isNaN(row.mrp) || row.mrp < 0)) {
     errs.push("Invalid MRP number");
   }
-  const key = `${row.medicineName.trim().toLowerCase()}|${row.brandName
-    .trim()
-    .toLowerCase()}|${row.strength.trim().toLowerCase()}`;
+  const key = row.medicineName.replace(/\s+/g, " ").trim().toLowerCase();
   const matches = allRows.filter(
-    (r) =>
-      `${r.medicineName.trim().toLowerCase()}|${r.brandName
-        .trim()
-        .toLowerCase()}|${r.strength.trim().toLowerCase()}` === key
+    (r) => r.medicineName.replace(/\s+/g, " ").trim().toLowerCase() === key
   );
-  if (row.medicineName.trim() && matches.length > 1) {
-    errs.push("Duplicate row (same name + brand + strength)");
+  if (key && matches.length > 1) {
+    errs.push("Duplicate medicineName in this file");
   }
   return errs;
 }
@@ -97,7 +102,7 @@ export default function AdminInventoryBulkPage() {
         return;
       }
 
-      const requiredCols = ["medicineName", "availability"];
+      const requiredCols = ["medicineName"];
       const cols = Object.keys(raw[0]);
       const missingCols = requiredCols.filter((c) => !cols.includes(c));
       if (missingCols.length > 0) {
@@ -109,26 +114,30 @@ export default function AdminInventoryBulkPage() {
       }
 
       const parsed: ParsedRow[] = raw.map((rec, idx) => {
-        const mrpStr = String(rec.mrp ?? "").trim();
-        const availRaw = String(rec.availability ?? "").trim().toLowerCase();
-        const availability: "Available" | "Out of Stock" =
-          availRaw === "out of stock" ? "Out of Stock" : "Available";
+        const mrpStr = cleanCell(rec.mrp).replace(/₹|rs\.?|inr|,/gi, "").trim();
+        const availRaw = cleanCell(rec.availability).toLowerCase();
+        const availability: "Available" | "Out of Stock" | "" =
+          availRaw === "out of stock"
+            ? "Out of Stock"
+            : availRaw === "available"
+            ? "Available"
+            : "";
 
         return {
           rowNum: idx + 2,
-          medicineName: String(rec.medicineName ?? "").trim(),
-          brandName: String(rec.brandName ?? "").trim(),
-          genericName: String(rec.genericName ?? "").trim(),
-          manufacturer: String(rec.manufacturer ?? "").trim(),
-          category: String(rec.category || "Other").trim(),
-          composition: String(rec.composition ?? "").trim(),
-          strength: String(rec.strength ?? "").trim(),
-          dosageForm: String(rec.dosageForm || "Tablet").trim(),
+          medicineName: cleanCell(rec.medicineName),
+          brandName: cleanCell(rec.brandName),
+          genericName: cleanCell(rec.genericName),
+          manufacturer: cleanCell(rec.manufacturer),
+          category: cleanCell(rec.category),
+          composition: cleanCell(rec.composition),
+          strength: cleanCell(rec.strength),
+          dosageForm: cleanCell(rec.dosageForm),
           availability,
           mrp: mrpStr === "" ? null : Number(mrpStr),
-          mrpVerified: toBool(rec.mrpVerified, false),
-          isPublished: toBool(rec.isPublished, true),
-          notes: String(rec.notes ?? "").trim(),
+          mrpVerified: toOptionalBool(rec.mrpVerified),
+          isPublished: toOptionalBool(rec.isPublished),
+          notes: cleanCell(rec.notes),
           errors: [],
         };
       });
@@ -168,21 +177,24 @@ export default function AdminInventoryBulkPage() {
         body: JSON.stringify({
           fileName: fileName || "bulk-upload.xlsx",
           publishImmediately,
-          rows: rows.map((r) => ({
-            medicineName: r.medicineName,
-            brandName: r.brandName,
-            genericName: r.genericName,
-            manufacturer: r.manufacturer,
-            category: r.category,
-            composition: r.composition,
-            strength: r.strength,
-            dosageForm: r.dosageForm,
-            availability: r.availability,
-            mrp: r.mrp,
-            mrpVerified: r.mrpVerified,
-            isPublished: r.isPublished,
-            notes: r.notes,
-          })),
+          rows: rows.map((r) => {
+            const payload: Record<string, unknown> = {
+              medicineName: r.medicineName,
+            };
+            if (r.brandName) payload.brandName = r.brandName;
+            if (r.genericName) payload.genericName = r.genericName;
+            if (r.manufacturer) payload.manufacturer = r.manufacturer;
+            if (r.category) payload.category = r.category;
+            if (r.composition) payload.composition = r.composition;
+            if (r.strength) payload.strength = r.strength;
+            if (r.dosageForm) payload.dosageForm = r.dosageForm;
+            if (r.availability) payload.availability = r.availability;
+            if (r.mrp !== null) payload.mrp = r.mrp;
+            if (r.mrpVerified !== undefined) payload.mrpVerified = r.mrpVerified;
+            if (r.isPublished !== undefined) payload.isPublished = r.isPublished;
+            if (r.notes) payload.notes = r.notes;
+            return payload;
+          }),
         }),
       });
       const json = await res.json();
@@ -254,7 +266,7 @@ export default function AdminInventoryBulkPage() {
               {fileName ? `Loaded: ${fileName}` : "Click to select .xlsx, .xls, or .csv file"}
             </div>
             <div className="text-xs text-slate-500 mt-1">
-              Required columns: medicineName, availability
+              Required column: medicineName (blank/NIL cells keep existing DB values)
             </div>
             <input
               type="file"
@@ -363,6 +375,7 @@ export default function AdminInventoryBulkPage() {
                           }
                           className="px-2 py-1 rounded border border-slate-300 bg-white"
                         >
+                          <option value="">(Keep existing)</option>
                           {MEDICINE_CATEGORIES.map((c) => (
                             <option key={c} value={c}>
                               {c}
@@ -377,11 +390,12 @@ export default function AdminInventoryBulkPage() {
                             updateRowField(
                               idx,
                               "availability",
-                              e.target.value as "Available" | "Out of Stock"
+                              e.target.value as "Available" | "Out of Stock" | ""
                             )
                           }
                           className="px-2 py-1 rounded border border-slate-300 bg-white"
                         >
+                          <option value="">(Keep existing)</option>
                           <option value="Available">Available</option>
                           <option value="Out of Stock">Out of Stock</option>
                         </select>
