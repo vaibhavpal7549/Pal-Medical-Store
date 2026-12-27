@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 import { requireApiAuth } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/db";
 import { Medicine } from "@/lib/models";
-import { medicineSchema } from "@/lib/validators";
+import { medicinePatchSchema } from "@/lib/validators";
 import { logAuditEvent } from "@/lib/audit";
 
 type RouteContext = { params: Promise<{ id: string }> };
@@ -41,7 +41,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
   }
 
-  const parsed = medicineSchema.partial().safeParse(body);
+  const parsed = medicinePatchSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       { error: parsed.error.issues[0]?.message || "Invalid update payload." },
@@ -51,13 +51,19 @@ export async function PATCH(request: Request, context: RouteContext) {
 
   try {
     await connectToDatabase();
+    const updatePayload: Record<string, unknown> = {
+      lastUpdatedAt: new Date(),
+      updatedBy: auth.user.sub,
+    };
+    for (const [key, value] of Object.entries(parsed.data)) {
+      if (value !== undefined) {
+        updatePayload[key] = value;
+      }
+    }
+
     const updated = await Medicine.findByIdAndUpdate(
       id,
-      {
-        ...parsed.data,
-        lastUpdatedAt: new Date(),
-        updatedBy: auth.user.sub,
-      },
+      { $set: updatePayload },
       { new: true, runValidators: true }
     ).lean();
 

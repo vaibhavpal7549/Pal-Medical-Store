@@ -4,7 +4,7 @@ import { requireApiAuth } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/db";
 import { Pharmacist } from "@/lib/models";
 import {
-  pharmacistSchema,
+  pharmacistPatchSchema,
   validatePhotoDataUrl,
   parseSafeDate,
 } from "@/lib/validators";
@@ -28,7 +28,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
   }
 
-  const parsed = pharmacistSchema.partial().safeParse(body);
+  const parsed = pharmacistPatchSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       { error: parsed.error.issues[0]?.message || "Invalid update data." },
@@ -50,19 +50,27 @@ export async function PATCH(request: Request, context: RouteContext) {
     }
 
     const updatePayload: Record<string, unknown> = {
-      ...parsed.data,
       updatedBy: auth.user.sub,
     };
+    for (const [key, value] of Object.entries(parsed.data)) {
+      if (value !== undefined) {
+        updatePayload[key] = value;
+      }
+    }
     if (parsed.data.registrationValidUntil !== undefined) {
       updatePayload.registrationValidUntil = parseSafeDate(
         parsed.data.registrationValidUntil
       );
     }
 
-    const updated = await Pharmacist.findByIdAndUpdate(id, updatePayload, {
-      new: true,
-      runValidators: true,
-    }).lean();
+    const updated = await Pharmacist.findByIdAndUpdate(
+      id,
+      { $set: updatePayload },
+      {
+        new: true,
+        runValidators: true,
+      }
+    ).lean();
 
     if (!updated) {
       return NextResponse.json({ error: "Pharmacist not found." }, { status: 404 });

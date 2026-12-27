@@ -4,7 +4,7 @@ import { requireApiAuth } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/db";
 import { ComplianceDocument } from "@/lib/models";
 import {
-  licenceSchema,
+  licencePatchSchema,
   validateDocumentBase64,
   parseSafeDate,
 } from "@/lib/validators";
@@ -28,7 +28,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
   }
 
-  const parsed = licenceSchema.partial().safeParse(body);
+  const parsed = licencePatchSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       { error: parsed.error.issues[0]?.message || "Invalid licence data." },

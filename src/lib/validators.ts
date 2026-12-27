@@ -32,6 +32,24 @@ export const medicineSchema = z.object({
   notes: z.string().trim().max(500).optional().default(""),
 });
 
+/** Partial patch schema WITHOUT defaults so omitted keys are never wiped out. */
+export const medicinePatchSchema = z.object({
+  medicineName: z.string().trim().min(1, "Medicine name is required").max(200).optional(),
+  brandName: z.string().trim().max(200).optional(),
+  genericName: z.string().trim().max(240).optional(),
+  manufacturer: z.string().trim().max(200).optional(),
+  category: z.string().trim().min(1, "Category is required").max(120).optional(),
+  composition: z.string().trim().max(400).optional(),
+  strength: z.string().trim().max(100).optional(),
+  dosageForm: z.string().trim().max(80).optional(),
+  mrp: z.union([z.number().min(0).max(1000000), z.null()]).optional(),
+  mrpVerified: z.boolean().optional(),
+  availability: z.enum(["Available", "Out of Stock"]).optional(),
+  isPublished: z.boolean().optional(),
+  isActive: z.boolean().optional(),
+  notes: z.string().trim().max(500).optional(),
+});
+
 export const pharmacistSchema = z.object({
   fullName: z.string().trim().min(2, "Full name is required").max(160),
   registrationNumber: z
@@ -53,6 +71,30 @@ export const pharmacistSchema = z.object({
   isPrimary: z.boolean().optional().default(false),
 });
 
+/** Partial patch schema WITHOUT defaults so omitted keys are never wiped out. */
+export const pharmacistPatchSchema = z.object({
+  fullName: z.string().trim().min(2, "Full name is required").max(160).optional(),
+  registrationNumber: z
+    .string()
+    .trim()
+    .min(2, "Registration number is required")
+    .max(100)
+    .optional(),
+  pharmacyCouncil: z
+    .string()
+    .trim()
+    .min(2, "Pharmacy Council name is required")
+    .max(200)
+    .optional(),
+  registrationValidUntil: z.string().trim().optional().nullable(),
+  qualification: z.string().trim().max(160).optional(),
+  bio: z.string().trim().max(1000).optional(),
+  photoDataUrl: z.string().optional(),
+  isVerified: z.boolean().optional(),
+  isActive: z.boolean().optional(),
+  isPrimary: z.boolean().optional(),
+});
+
 export const licenceSchema = z.object({
   formType: z.string().trim().min(2, "Licence form type is required").max(160),
   licenceNumber: z.string().trim().min(2, "Licence number is required").max(120),
@@ -70,6 +112,28 @@ export const licenceSchema = z.object({
   notes: z.string().trim().max(600).optional().default(""),
   documentFileName: z.string().trim().max(240).optional().default(""),
   documentMimeType: z.string().trim().max(120).optional().default(""),
+  documentBase64: z.string().optional(),
+});
+
+/** Partial patch schema WITHOUT defaults so omitted keys are never wiped out. */
+export const licencePatchSchema = z.object({
+  formType: z.string().trim().min(2, "Licence form type is required").max(160).optional(),
+  licenceNumber: z.string().trim().min(2, "Licence number is required").max(120).optional(),
+  licenceHolder: z.string().trim().min(2, "Licence holder name is required").max(160).optional(),
+  premisesAddress: z
+    .string()
+    .trim()
+    .min(5, "Licensed premises address is required")
+    .max(500)
+    .optional(),
+  issuingAuthority: z.string().trim().max(200).optional(),
+  issueDate: z.string().trim().optional().nullable(),
+  expiryDate: z.string().trim().optional().nullable(),
+  isVerified: z.boolean().optional(),
+  showOnPublicPage: z.boolean().optional(),
+  notes: z.string().trim().max(600).optional(),
+  documentFileName: z.string().trim().max(240).optional(),
+  documentMimeType: z.string().trim().max(120).optional(),
   documentBase64: z.string().optional(),
 });
 
