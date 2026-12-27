@@ -227,23 +227,23 @@ export default function AdminMedicinesPage() {
               ))}
             </select>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="w-full sm:w-auto grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5">
             <button
               type="button"
               id="admin-scan-medicine-btn"
               onClick={() => setScannerOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-emerald-600 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 text-sm font-semibold cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl border border-emerald-600 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer"
               title="Scan medicine strip with camera"
             >
-              <Camera className="w-4 h-4" />
+              <Camera className="w-4 h-4 shrink-0" />
               Scan Medicine
             </button>
             <button
               type="button"
               onClick={openAdd}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 shrink-0" />
               Add Medicine
             </button>
           </div>
