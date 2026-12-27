@@ -66,7 +66,7 @@ export async function POST(request: Request) {
   const base64Data = match[2];
 
   const prompt = `You are reading text visibly printed on a pharmacy medicine strip/box photo.
-Extract ONLY details that are clearly visible in the image. DO NOT guess or fabricate unreadable values (use "" for unreadable strings and null for unreadable mrp).
+Extract ONLY details that are clearly visible in the image. DO NOT guess or fabricate unreadable values (use "" for unreadable strings and null for unreadable mrp). If the image is blurry or unreadable, return "" for text fields and null for mrp.
 Return strictly a JSON object with keys:
 - medicineName (full product name on pack)
 - brandName (short brand name)
@@ -78,10 +78,12 @@ Return strictly a JSON object with keys:
 - dosageForm (choose one of: ${DOSAGE_FORMS.join(", ")})
 - mrp (number only in INR if printed, else null)`;
 
+  const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
+
   try {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
-      apiKey
-    )}`;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+      model
+    )}:generateContent?key=${encodeURIComponent(apiKey)}`;
     const res = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -102,6 +104,8 @@ Return strictly a JSON object with keys:
     });
 
     if (!res.ok) {
+      const errBody = await res.text().catch(() => "");
+      console.error(`Gemini Vision (${model}) HTTP ${res.status}:`, errBody.slice(0, 300));
       return NextResponse.json({ mode: "client_ocr" });
     }
 
@@ -110,8 +114,14 @@ Return strictly a JSON object with keys:
         content?: { parts?: Array<{ text?: string }> };
       }>;
     };
-    const text = json.candidates?.[0]?.content?.parts?.[0]?.text || "";
-    const rawParsed = JSON.parse(text);
+    const parts = json.candidates?.[0]?.content?.parts || [];
+    const textPart = [...parts].reverse().find((p) => typeof p.text === "string" && p.text.trim().length > 0);
+    const text = textPart?.text?.trim() || "";
+    if (!text) {
+      return NextResponse.json({ mode: "client_ocr" });
+    }
+    const cleanedJson = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+    const rawParsed = JSON.parse(cleanedJson);
     const validated = geminiOutputSchema.safeParse(rawParsed);
     if (!validated.success) {
       return NextResponse.json({ mode: "client_ocr" });
@@ -119,6 +129,7 @@ Return strictly a JSON object with keys:
 
     return NextResponse.json({
       mode: "vision_ai",
+      model,
       draft: {
         ...validated.data,
         availability: "Available",

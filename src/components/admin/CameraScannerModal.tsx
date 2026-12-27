@@ -846,6 +846,7 @@ export default function CameraScannerModal({
                         <div className="text-slate-500 mt-0.5 pl-5">
                           {item.strength || "—"} ·{" "}
                           {item.mrp !== null ? `₹${item.mrp.toFixed(2)}` : "No MRP"} ·{" "}
+                          {item.engine === "vision_ai" ? "Gemini AI" : "Local OCR"} ·{" "}
                           {item.time}
                         </div>
                       </div>
