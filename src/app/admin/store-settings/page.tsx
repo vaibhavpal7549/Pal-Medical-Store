@@ -59,10 +59,11 @@ export default function AdminStoreSettingsPage() {
       subtitle="Manage official business details displayed on Compliance & QR Code poster"
       allowedRoles={["SUPERADMIN", "CONTENT_MANAGER"]}
     >
-      <div className="max-w-3xl space-y-5">
+      <div className="max-w-3xl w-full space-y-4 sm:space-y-5">
         {msg && (
           <div
-            className={`rounded-xl px-4 py-3 text-sm border ${
+            role="alert"
+            className={`rounded-xl px-4 py-3 text-xs sm:text-sm border break-words ${
               msg.type === "ok"
                 ? "bg-emerald-50 border-emerald-200 text-emerald-800"
                 : "bg-rose-50 border-rose-200 text-rose-800"
@@ -73,120 +74,143 @@ export default function AdminStoreSettingsPage() {
         )}
 
         {loading ? (
-          <div className="text-sm text-slate-500 py-8">Loading settings...</div>
+          <div className="rounded-2xl bg-white border border-slate-200 p-6 text-sm text-slate-500 text-center">
+            Loading settings...
+          </div>
         ) : (
           <form
             onSubmit={handleSubmit}
-            className="rounded-2xl bg-white border border-slate-200 p-6 shadow-xs space-y-4 text-sm"
+            className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4 sm:space-y-5 text-sm"
           >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block font-semibold mb-1">Official Store Name *</label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+              <div className="min-w-0">
+                <label className="block text-xs sm:text-sm font-semibold text-slate-800 mb-1">
+                  Official Store Name *
+                </label>
                 <input
                   required
                   value={form.storeName}
                   onChange={(e) => setForm({ ...form, storeName: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                  className="w-full min-w-0 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
                 />
               </div>
-              <div>
-                <label className="block font-semibold mb-1">Tagline</label>
+              <div className="min-w-0">
+                <label className="block text-xs sm:text-sm font-semibold text-slate-800 mb-1">
+                  Tagline
+                </label>
                 <input
                   value={form.tagline}
                   onChange={(e) => setForm({ ...form, tagline: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                  className="w-full min-w-0 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
                 />
               </div>
-              <div>
-                <label className="block font-semibold mb-1">Licence Holder Name</label>
+              <div className="min-w-0">
+                <label className="block text-xs sm:text-sm font-semibold text-slate-800 mb-1">
+                  Licence Holder Name
+                </label>
                 <input
                   value={form.licenceHolderName}
                   onChange={(e) =>
                     setForm({ ...form, licenceHolderName: e.target.value })
                   }
                   placeholder="Enter verified licence holder name"
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                  className="w-full min-w-0 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
                 />
               </div>
-              <div>
-                <label className="block font-semibold mb-1">Phone *</label>
+              <div className="min-w-0">
+                <label className="block text-xs sm:text-sm font-semibold text-slate-800 mb-1">
+                  Phone *
+                </label>
                 <input
                   required
+                  type="tel"
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                  className="w-full min-w-0 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
                 />
               </div>
-              <div>
-                <label className="block font-semibold mb-1">Email *</label>
+              <div className="min-w-0">
+                <label className="block text-xs sm:text-sm font-semibold text-slate-800 mb-1">
+                  Email *
+                </label>
                 <input
                   required
                   type="email"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                  className="w-full min-w-0 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
                 />
               </div>
-              <div>
-                <label className="block font-semibold mb-1">Opening Hours *</label>
+              <div className="min-w-0">
+                <label className="block text-xs sm:text-sm font-semibold text-slate-800 mb-1">
+                  Opening Hours *
+                </label>
                 <input
                   required
                   value={form.openingHours}
                   onChange={(e) => setForm({ ...form, openingHours: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                  className="w-full min-w-0 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
                 />
               </div>
-              <div className="sm:col-span-2">
-                <label className="block font-semibold mb-1">Licensed Premises Address *</label>
+              <div className="sm:col-span-2 min-w-0">
+                <label className="block text-xs sm:text-sm font-semibold text-slate-800 mb-1">
+                  Licensed Premises Address *
+                </label>
                 <textarea
                   required
-                  rows={2}
+                  rows={3}
                   value={form.address}
                   onChange={(e) => setForm({ ...form, address: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                  className="w-full min-w-0 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 resize-y"
                 />
               </div>
-              <div className="sm:col-span-2">
-                <label className="block font-semibold mb-1">Official Public Website URL *</label>
+              <div className="sm:col-span-2 min-w-0">
+                <label className="block text-xs sm:text-sm font-semibold text-slate-800 mb-1">
+                  Official Public Website URL *
+                </label>
                 <input
                   required
                   type="url"
                   value={form.websiteUrl}
                   onChange={(e) => setForm({ ...form, websiteUrl: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                  className="w-full min-w-0 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
                 />
               </div>
-              <div className="sm:col-span-2">
-                <label className="block font-semibold mb-1">Medicine Availability Notice</label>
+              <div className="sm:col-span-2 min-w-0">
+                <label className="block text-xs sm:text-sm font-semibold text-slate-800 mb-1">
+                  Medicine Availability Notice
+                </label>
                 <textarea
-                  rows={2}
+                  rows={3}
                   value={form.availabilityNotice}
                   onChange={(e) =>
                     setForm({ ...form, availabilityNotice: e.target.value })
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                  className="w-full min-w-0 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 resize-y"
                 />
               </div>
-              <div className="sm:col-span-2">
-                <label className="block font-semibold mb-1">Compliance Notes (Optional)</label>
+              <div className="sm:col-span-2 min-w-0">
+                <label className="block text-xs sm:text-sm font-semibold text-slate-800 mb-1">
+                  Compliance Notes (Optional)
+                </label>
                 <textarea
-                  rows={2}
+                  rows={3}
                   value={form.complianceNotes}
                   onChange={(e) =>
                     setForm({ ...form, complianceNotes: e.target.value })
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                  className="w-full min-w-0 px-3 py-2.5 sm:py-2 text-base sm:text-sm text-slate-900 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 resize-y"
                 />
               </div>
             </div>
 
-            <div className="flex justify-end pt-2">
+            <div className="flex justify-end pt-2 border-t border-slate-100">
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold disabled:opacity-60 cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold disabled:opacity-60 cursor-pointer"
               >
-                <Save className="w-4 h-4" />
+                <Save className="w-4 h-4 shrink-0" />
                 {saving ? "Saving..." : "Save Settings"}
               </button>
             </div>
