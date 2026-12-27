@@ -169,13 +169,6 @@ export default function CameraScannerModal({
     onClose();
   }, [stopCamera, onClose]);
 
-  const resumeLiveCamera = useCallback(() => {
-    setFrozenFrameUrl(null);
-    if (videoRef.current && streamRef.current) {
-      void videoRef.current.play().catch(() => {});
-    }
-  }, []);
-
   const startCamera = useCallback(
     async (mode: "environment" | "user") => {
       stopCamera();
@@ -214,6 +207,13 @@ export default function CameraScannerModal({
     },
     [stopCamera]
   );
+
+  const resumeLiveCamera = useCallback(() => {
+    setDraft(null);
+    setFrozenFrameUrl(null);
+    setToast(null);
+    void startCamera(facingMode);
+  }, [facingMode, startCamera]);
 
   useEffect(() => {
     if (!open) {
@@ -331,9 +331,9 @@ export default function CameraScannerModal({
       setToast(null);
       setDraft(null);
       setFrozenFrameUrl(dataUrl);
-      videoRef.current?.pause();
+      // Immediately shut off live camera stream/LED once the photo is captured
+      stopCamera();
       setProgressText("Checking image sharpness...");
-      let keepFrozenForReview = false;
 
       try {
         // 0) Reject clearly blurry images immediately before touching OCR or database
@@ -390,7 +390,6 @@ export default function CameraScannerModal({
         }
 
         if (!extracted || !extracted.medicineName || extracted.medicineName.length < 2) {
-          keepFrozenForReview = true;
           setToast({
             type: "warn",
             text: "Medicine name could not be read clearly. Existing data was not changed. Try holding closer in bright light.",
@@ -419,7 +418,6 @@ export default function CameraScannerModal({
           confidence !== null &&
           confidence < MIN_OCR_CONFIDENCE_FOR_AUTO
         ) {
-          keepFrozenForReview = true;
           setToast({
             type: "warn",
             text: `Low scan clarity (${Math.round(
@@ -436,12 +434,7 @@ export default function CameraScannerModal({
         if (autoAdd) {
           setProgressText("Saving verified scan...");
           await saveMedicineRecord(extracted, engine, confidence);
-          // Re-ensure live camera is active for scanning the next medicine
-          if (!cameraReady) {
-            void startCamera(facingMode);
-          }
         } else {
-          keepFrozenForReview = true;
           setDraft(extracted);
         }
       } catch (e) {
@@ -452,12 +445,9 @@ export default function CameraScannerModal({
       } finally {
         setProcessing(false);
         setProgressText("");
-        if (!keepFrozenForReview) {
-          resumeLiveCamera();
-        }
       }
     },
-    [autoAdd, cameraReady, facingMode, resumeLiveCamera, saveMedicineRecord, startCamera]
+    [autoAdd, saveMedicineRecord, stopCamera]
   );
 
   const handleCapture = async () => {
@@ -501,11 +491,7 @@ export default function CameraScannerModal({
     try {
       // Human reviewed/edited this draft manually before saving, so allow save.
       await saveMedicineRecord(draft, draftEngine, null);
-      setDraft(null);
       resumeLiveCamera();
-      if (!cameraReady) {
-        void startCamera(facingMode);
-      }
     } catch (err) {
       setToast({
         type: "err",
@@ -649,7 +635,7 @@ export default function CameraScannerModal({
                   <Loader2 className="w-9 h-9 text-emerald-300 animate-spin" />
                   <div className="text-sm font-bold">{progressText || "Scanning..."}</div>
                   <div className="text-xs text-slate-200">
-                    Reading this still photo — live camera resumes automatically
+                    Camera turned off while reading this still photo
                   </div>
                 </div>
               )}
@@ -678,14 +664,11 @@ export default function CameraScannerModal({
               {frozenFrameUrl && !processing ? (
                 <button
                   type="button"
-                  onClick={() => {
-                    setDraft(null);
-                    resumeLiveCamera();
-                  }}
-                  className="col-span-2 sm:flex-1 sm:min-w-[180px] inline-flex items-center justify-center gap-2 px-5 py-3.5 sm:py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm cursor-pointer active:scale-[0.99]"
+                  onClick={resumeLiveCamera}
+                  className="col-span-2 sm:flex-1 sm:min-w-[180px] inline-flex items-center justify-center gap-2 px-5 py-3.5 sm:py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm cursor-pointer active:scale-[0.99]"
                 >
-                  <RefreshCw className="w-4 h-4 shrink-0" />
-                  Retake / Open Live Camera
+                  <Camera className="w-4 h-4 shrink-0" />
+                  Scan Next Medicine (Open Camera)
                 </button>
               ) : (
                 <button
