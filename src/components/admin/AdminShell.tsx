@@ -15,6 +15,7 @@ import {
   QrCode,
   Users,
   ScrollText,
+  BarChart3,
   LogOut,
   Menu,
   X,
@@ -96,6 +97,12 @@ const navItems: NavItem[] = [
     label: "Audit Logs",
     href: "/admin/audit-logs",
     icon: ScrollText,
+    roles: ["SUPERADMIN"],
+  },
+  {
+    label: "Analytics",
+    href: "/admin/analytics",
+    icon: BarChart3,
     roles: ["SUPERADMIN"],
   },
 ];

@@ -8,3 +8,4 @@ export {
   type IComplianceDocument,
 } from "./ComplianceDocument";
 export { AuditLog, type IAuditLog } from "./AuditLog";
+export { PageVisit, type IPageVisit } from "./PageVisit";
